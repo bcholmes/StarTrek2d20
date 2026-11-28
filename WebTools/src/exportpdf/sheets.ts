@@ -599,6 +599,29 @@ abstract class BasicShortCharacterSheet extends BasicSheet {
           break;
       }
     });
+
+    const fontSize = this.getAttributeFontSize();
+    if (fontSize != null) {
+      AttributesHelper.getAllAttributes().forEach((a) =>
+        this.setFieldFontSize(form, Attribute[a], fontSize),
+      );
+    }
+  }
+
+  // Override when the template's attribute boxes are too narrow for two-digit
+  // scores at the template's own font size. Viewers that redraw form fields
+  // from /DA (e.g. macOS Preview) can't use the embedded subset font and fall
+  // back to Helvetica, which is much wider, so "10" gets clipped to "1".
+  getAttributeFontSize(): number | undefined {
+    return undefined;
+  }
+
+  setFieldFontSize(form: PDFForm, name: string, fontSize: number) {
+    try {
+      form.getTextField(name)?.setFontSize(fontSize);
+    } catch (e) {
+      // ignore it
+    }
   }
 
   fillSkills(form: PDFForm, character: Character) {
@@ -768,6 +791,9 @@ class HalfPageSupportingCharacterSheet extends BasicShortCharacterSheet {
   getTags(): SheetTag[] {
     return [SheetTag.HalfPage, SheetTag.Lcars];
   }
+  getAttributeFontSize(): number | undefined {
+    return 7; // template is 9 pt in 15 pt boxes
+  }
 }
 
 class RomulanCharacterSheet extends BasicFullCharacterSheet {
@@ -844,6 +870,9 @@ class StandardTosCharacterSheet extends BasicFullCharacterSheet {
   }
   getTags(): SheetTag[] {
     return [SheetTag.Landscape];
+  }
+  getAttributeFontSize(): number | undefined {
+    return 10; // template is 12 pt in 17 pt boxes
   }
 }
 
