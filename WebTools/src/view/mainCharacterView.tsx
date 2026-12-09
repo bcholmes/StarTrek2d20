@@ -199,7 +199,7 @@ export const MainCharacterView: React.FC<ICharacterViewProperties> = ({
                   character.careerEvents[0]?.id,
                   character.type,
                   character.version,
-                ).localizedName
+                )?.localizedName
               }
               {character.careerEvents[0]?.notes?.length ? (
                 <STAMarkdown className="markdown-sm">
@@ -219,7 +219,7 @@ export const MainCharacterView: React.FC<ICharacterViewProperties> = ({
                   character.careerEvents[1]?.id,
                   character.type,
                   character.version,
-                ).localizedName
+                )?.localizedName
               }
               {character.careerEvents[1]?.notes?.length ? (
                 <STAMarkdown className="markdown-sm">
