@@ -18,6 +18,10 @@ export const News: React.FC<INewsProperties> = ({ showModal, onClose }) => {
       onClose={() => onClose()}
       header="What's New?"
     >
+      <b>v1.261208</b>
+      <ul>
+        <li>Minor bug fix.</li>
+      </ul>
       <b>v1.261121</b>
       <ul>
         <li>
