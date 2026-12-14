@@ -74,6 +74,7 @@
 
     "TokenCreator.section.extras": "Dodatki",
 
+    "TokenCreator.section.extras.backgroundColor": "Kolor tła",
     "TokenCreator.section.extras.borgImplants": "Implanty Borg",
     "TokenCreator.section.extras.ears": "Uszy",
     "TokenCreator.section.extras.face": "Twarz",

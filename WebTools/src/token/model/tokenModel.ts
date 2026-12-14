@@ -40,6 +40,7 @@ export class TokenModel {
   facialHairType: FacialHairType[];
 
   extras: ExtraType[];
+  backgroundColor: string;
 
   get species() {
     if (this.primarySpecies === Species.LiberatedBorg) {
@@ -70,6 +71,7 @@ export class TokenModel {
       speciesOption: SpeciesOption.Option1,
       extras: [],
       variant: UniformVariantType.Base,
+      backgroundColor: SpeciesRestrictions.DEFAULT_BACKGROUND_COLOR,
     });
   }
 
@@ -96,6 +98,7 @@ export class TokenModel {
     result.facialHairType = [...(token.facialHairType ?? [])];
     result.extras = [...(token.extras ?? [])];
     result.variant = token.variant;
+    result.backgroundColor = token.backgroundColor;
 
     return result;
   }
@@ -124,6 +127,7 @@ export class TokenModel {
     result.facialHairType = [...this.facialHairType];
     result.extras = [...this.extras];
     result.variant = this.variant;
+    result.backgroundColor = this.backgroundColor;
 
     return result;
   }

@@ -34,4 +34,5 @@ export interface Token {
   speciesOption: SpeciesOption;
   extras: ExtraType[];
   variant: UniformVariantType;
+  backgroundColor: string;
 }

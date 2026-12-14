@@ -559,6 +559,7 @@ class Marshaller {
         eyeColor: tokenConfig.token.eyeColor,
         mouthType: MouthType[tokenConfig.token.mouthType],
         lipstickColor: tokenConfig.token.lipstickColor,
+        backgroundColor: tokenConfig.token.backgroundColor,
       };
       if (tokenConfig.token.secondarySpecies != null) {
         token['secondarySpecies'] = Species[tokenConfig.token.secondarySpecies];
@@ -638,6 +639,7 @@ class Marshaller {
         (t) => MouthType[t] === tokenJson['mouthType'],
       )[0];
       token.lipstickColor = tokenJson['lipstickColor'];
+      token.backgroundColor = tokenJson['backgroundColor'];
 
       token.uniformEra = allUniformEras().filter(
         (u) => UniformEra[u] === tokenJson['uniformEra'],

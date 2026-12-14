@@ -559,6 +559,50 @@ describe('getLipstickColors', () => {
   });
 });
 
+describe('getBackgroundColors', () => {
+  test('is species-independent', () => {
+    const backgrounds = [
+      '#000000',
+      '#333333',
+      '#666666',
+      '#999999',
+      '#cccccc',
+      '#ffffff',
+      '#332c26',
+      '#2e2438',
+      '#251d1d',
+      '#2e2e2e',
+      '#453d48',
+      '#394b72',
+      '#f3d9a2',
+      '#fbc68d',
+      '#9e9c8d',
+      '#a19386',
+      '#df7c5d',
+      '#917055',
+      '#8d6e42',
+      '#372612',
+      '#91a1c3',
+      '#667e98',
+      '#556469',
+      '#3e5066',
+      '#325264',
+      '#001d6b',
+      '#182933',
+      '#031523',
+      '#070124',
+      '#11001b',
+      '#001825',
+    ];
+    expect(SpeciesRestrictions.getBackgroundColors(Species.Human)).toEqual(
+      backgrounds,
+    );
+    expect(SpeciesRestrictions.getBackgroundColors(Species.Cetacean)).toEqual(
+      backgrounds,
+    );
+  });
+});
+
 describe('getHairTypes', () => {
   test('Jelna is rubber-headed but still allows every hair type', () => {
     expect(SpeciesRestrictions.getHairTypes(Species.Jelna)).toEqual(

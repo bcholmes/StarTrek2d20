@@ -74,6 +74,7 @@
 
     "TokenCreator.section.extras": "Дополнения",
 
+    "TokenCreator.section.extras.backgroundColor": "Цвет фона",
     "TokenCreator.section.extras.ears": "Уши",
     "TokenCreator.section.extras.face": "Лицо",
     "TokenCreator.section.extras.forehead": "Лоб",

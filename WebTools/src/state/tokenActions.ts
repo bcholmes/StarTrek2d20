@@ -34,6 +34,7 @@ export const SET_TOKEN_BODY_TYPE = 'SET_TOKEN_BODY_TYPE';
 export const SET_TOKEN_UNIFORM_VARIANT_TYPE = 'SET_TOKEN_UNIFORM_VARIANT_TYPE';
 export const SET_TOKEN_EYE_TYPE = 'SET_TOKEN_EYE_TYPE';
 export const SET_TOKEN_LIPSTICK_COLOR = 'SET_TOKEN_LIPSTICK_COLOR';
+export const SET_TOKEN_BACKGROUND_COLOR = 'SET_TOKEN_BACKGROUND_COLOR';
 export const SET_TOKEN_FACIAL_HAIR_TYPE = 'SET_TOKEN_FACIAL_HAIR_TYPE';
 export const SET_TOKEN_EXTRAS_TYPE = 'SET_TOKEN_EXTRAS_TYPE';
 export const SET_TOKEN_SECONDARY_SPECIES = 'SET_TOKEN_SECONDARY_SPECIES';
@@ -114,6 +115,13 @@ export const setTokenEyeColor = createAction(
 
 export const setTokenHairColor = createAction(
   SET_TOKEN_HAIR_COLOR,
+  (color: string) => ({
+    payload: { color: color },
+  }),
+);
+
+export const setTokenBackgroundColor = createAction(
+  SET_TOKEN_BACKGROUND_COLOR,
   (color: string) => ({
     payload: { color: color },
   }),

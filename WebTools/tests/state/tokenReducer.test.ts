@@ -33,6 +33,7 @@ import {
   setTokenHairType,
   setTokenHeadType,
   setTokenLipstickColor,
+  setTokenBackgroundColor,
   setTokenMouthType,
   setTokenNasoLabialFoldType,
   setTokenNoseType,
@@ -191,6 +192,7 @@ describe('tokenReducer', () => {
     ['SET_TOKEN_HAIR_COLOR', setTokenHairColor('#00bb00')],
     ['SET_TOKEN_EYE_COLOR', setTokenEyeColor('#aa0000')],
     ['SET_TOKEN_LIPSTICK_COLOR', setTokenLipstickColor('#cc00ee')],
+    ['SET_TOKEN_BACKGROUND_COLOR', setTokenBackgroundColor('#666666')],
     ['SET_TOKEN_SKIN_COLOR', setTokenSkinColor('#dd9966')],
     [
       'SET_TOKEN_FACIAL_HAIR_TYPE',

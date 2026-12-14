@@ -8,7 +8,9 @@ import {
   getExtraCategory,
 } from '../model/extrasTypeEnum';
 import { store } from '../../state/store';
-import { setTokenExtrasTypes } from '../../state/tokenActions';
+import { setTokenExtrasTypes, setTokenBackgroundColor } from '../../state/tokenActions';
+import { ColorSelection } from './colorSelection';
+import { SpeciesRestrictions } from '../model/speciesRestrictions';
 import { Species } from '../../helpers/speciesEnum';
 import type { ITokenPageProperties } from './iTokenPageProperties';
 
@@ -37,6 +39,12 @@ export const ExtraSelectionView: React.FC<ITokenPageProperties> = ({
 
   return (
     <>
+      <p className="mt-4">{t('TokenCreator.section.extras.backgroundColor')}:</p>
+      <ColorSelection
+        colors={SpeciesRestrictions.getBackgroundColors(token.species)}
+        onSelection={(c) => store.dispatch(setTokenBackgroundColor(c))}
+      />
+
       <p className="mt-4">{t('TokenCreator.section.extras.ears')}:</p>
       <div className="d-flex flex-wrap" style={{ gap: '0.5rem' }}>
         {ExtrasCatalog.instance
