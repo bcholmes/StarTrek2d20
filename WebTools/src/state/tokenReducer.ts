@@ -28,6 +28,7 @@ import {
   setTokenHairType,
   setTokenHeadType,
   setTokenLipstickColor,
+  setTokenBackgroundColor,
   setTokenMouthType,
   setTokenNasoLabialFoldType,
   setTokenNoseType,
@@ -58,6 +59,7 @@ const initialState = {
   bodyType: BodyType.AverageMale,
   nasoLabialFold: NasoLabialFoldType.None,
   lipstickColor: SpeciesRestrictions.DEFAULT_LIPSTICK_COLOR,
+  backgroundColor: SpeciesRestrictions.DEFAULT_BACKGROUND_COLOR,
   facialHairType: [],
   speciesOption: SpeciesOption.Option1,
   extras: [],
@@ -478,6 +480,16 @@ export const tokenSlice = createSlice({
         },
       };
     });
+    builder.addCase(setTokenBackgroundColor, (state, action) => {
+      const token = state.token as Token;
+      return {
+        ...state,
+        token: {
+          ...token,
+          backgroundColor: action.payload.color,
+        },
+      };
+    });
     builder.addCase(setTokenSkinColor, (state, action) => {
       const token = state.token as Token;
       return {
@@ -519,6 +531,7 @@ export const tokenSlice = createSlice({
         token.noseType = newToken.noseType;
         token.nasoLabialFold = newToken.nasoLabialFold;
         token.lipstickColor = newToken.lipstickColor;
+        token.backgroundColor = newToken.backgroundColor;
         token.mouthType = newToken.mouthType;
         token.facialHairType = [...(newToken?.facialHairType ?? [])];
         token.extras = [...(newToken.extras ?? [])];

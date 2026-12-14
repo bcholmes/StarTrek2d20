@@ -74,6 +74,7 @@
 
     "TokenCreator.section.extras": "Extras",
 
+    "TokenCreator.section.extras.backgroundColor": "Color de Fondo",
     "TokenCreator.section.extras.ears": "Orejas",
     "TokenCreator.section.extras.face": "Cara",
     "TokenCreator.section.extras.forehead": "Frente",

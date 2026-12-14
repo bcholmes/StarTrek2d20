@@ -20,6 +20,8 @@ export class SpeciesRestrictions {
 
   static DEFAULT_EYE_COLOR_REGEX = /#754324/g;
 
+  static DEFAULT_BACKGROUND_COLOR = '#ffffff';
+
   static readonly LIP_COLOUR = SimpleColor.from('#f4b39b');
   static readonly DARK_LIP_COLOUR = SimpleColor.from('#aa6778');
 
@@ -394,6 +396,42 @@ export class SpeciesRestrictions {
       '#e2889e',
       '#d67788',
       '#c89898',
+    ];
+  }
+
+  static getBackgroundColors(species: Species) {
+    return [
+      '#000000',
+      '#333333',
+      '#666666',
+      '#999999',
+      '#cccccc',
+      '#ffffff',
+      '#332c26',
+      '#2e2438',
+      '#251d1d',
+      '#2e2e2e',
+      '#453d48',
+      '#394b72',
+      '#f3d9a2',
+      '#fbc68d',
+      '#9e9c8d',
+      '#a19386',
+      '#df7c5d',
+      '#917055',
+      '#8d6e42',
+      '#372612',
+      '#91a1c3',
+      '#667e98',
+      '#556469',
+      '#3e5066',
+      '#325264',
+      '#001d6b',
+      '#182933',
+      '#031523',
+      '#070124',
+      '#11001b',
+      '#001825',
     ];
   }
 
