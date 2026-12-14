@@ -18,6 +18,14 @@ export const News: React.FC<INewsProperties> = ({ showModal, onClose }) => {
       onClose={() => onClose()}
       header="What's New?"
     >
+      <b>v1.261214</b>
+      <ul>
+        <li>
+          A coupl'a improvements that were submitted as contributions: a
+          background Token colour (contricuted by joesondow) and a font size
+          tweak on some sheets (contributed by mikeyb137)
+        </li>
+      </ul>
       <b>v1.261208</b>
       <ul>
         <li>Minor bug fix.</li>
@@ -206,25 +214,6 @@ export const News: React.FC<INewsProperties> = ({ showModal, onClose }) => {
         <li>Various bug fixes.</li>
         <li>A few new spaceframe appearances.</li>
         <li>Minor tweaks to tokens.</li>
-      </ul>
-      <b>v1.260612</b>
-      <ul>
-        <li>
-          Numerous token tweaks and bug fixes. A variety of typo corrections,
-          courtesy of Felderburg.
-        </li>
-        <li>
-          A few <cite>Player's Guide</cite> / <cite>GM's Guide</cite> version 2
-          updates.
-        </li>
-      </ul>
-      <b>v1.260531</b>
-      <ul>
-        <li>Minor updates.</li>
-      </ul>
-      <b>v1.260523</b>
-      <ul>
-        <li>Bug fixes and more token tweaks.</li>
       </ul>
 
       <div className="text-center">
