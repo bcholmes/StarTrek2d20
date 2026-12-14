@@ -9,6 +9,7 @@ import {
 } from '../../src/common/logEntry';
 import { SelectedTalent } from '../../src/common/selectedTalent';
 import {
+  ServiceRecordStep,
   SimpleStats,
   Starship,
   StarshipAdvancementStep,
@@ -18,12 +19,19 @@ import {
   AlliedMilitaryDetails,
   CareerStep,
   Character,
+  CharacterAdvancementStep,
   CharacterRank,
   GovernmentDetails,
+  ImageConfig,
   OtherDetails,
+  Promotion,
+  ReputationChangeStep,
+  SpeciesAbilityOptions,
   SpeciesStep,
   TokenConfig,
 } from '../../src/common/character';
+import { ModificationType } from '../../src/modify/model/modificationType';
+import { CharacterAdvancementChoice } from '../../src/modify/model/characterAdvancementChoice';
 import { Stereotype } from '../../src/common/construct';
 import { Specialization } from '../../src/common/specializationEnum';
 import {
@@ -44,7 +52,33 @@ import { SpaceframeAppearance } from '../../src/helpers/spaceframeAppearance';
 import { SpaceframeModel } from '../../src/helpers/spaceframeModel';
 import { System } from '../../src/helpers/systems';
 import { TokenModel } from '../../src/token/model/tokenModel';
-import { StarshipWeaponRegistry } from '../../src/helpers/weapons';
+import {
+  CaptureType,
+  CaptureTypeModel,
+  DeliverySystemModel,
+  EnergyLoadType,
+  EnergyLoadTypeModel,
+  MineTypeModel,
+  StarshipWeaponRegistry,
+  TorpedoLoadType,
+  TorpedoLoadTypeModel,
+  UsageCategory,
+  Weapon,
+  WeaponType,
+} from '../../src/helpers/weapons';
+import { BorgImplantType } from '../../src/helpers/borgImplant';
+import {
+  ServiceRecord,
+  ServiceRecordList,
+} from '../../src/starship/model/serviceRecord';
+import { ShipBuildType } from '../../src/common/shipBuildType';
+import { MissionPodHelper } from '../../src/helpers/missionPods';
+import { SpaceframeVariant } from '../../src/helpers/spaceframeVariant';
+import { SpeciesAbilityChoice } from '../../src/helpers/speciesAbility';
+import { TALENT_NAME_EXPANDED_MUNITIONS } from '../../src/helpers/talents';
+import { Rank } from '../../src/helpers/ranks';
+import { ExtraType } from '../../src/token/model/extrasTypeEnum';
+import { FacialHairType } from '../../src/token/model/facialHairEnum';
 import translations from '../../src/i18n/locales/en/translations.json';
 import {
   makePopulatedMainCharacter,
@@ -618,5 +652,508 @@ describe('marshaller type details coverage', () => {
     const governmentDetails = ambassador.typeDetails as GovernmentDetails;
     expect(governmentDetails.government.type).toBeUndefined();
     expect(governmentDetails.government.name).toBe('Unknown Government');
+  });
+});
+
+describe('marshaller species detail coverage', () => {
+  test('round-trips a custom species with decrement stats and ability options', () => {
+    const character = Character.createMainCharacter(
+      CharacterType.Starfleet,
+      Era.NextGeneration,
+      2,
+    );
+    character.name = 'Custom Species';
+    character.speciesStep = new SpeciesStep(Species.Custom);
+    character.speciesStep.customSpeciesName = 'Kzinti';
+    character.speciesStep.attributes = [
+      Attribute.Daring,
+      Attribute.Fitness,
+      Attribute.Reason,
+      Attribute.Presence,
+    ];
+    character.speciesStep.decrementAttributes = [Attribute.Presence];
+    character.speciesStep.talent = new SelectedTalent('Bold');
+
+    const abilityOptions = new SpeciesAbilityOptions();
+    abilityOptions.focuses = ['Climbing'];
+    abilityOptions.implants = [BorgImplantType.ExoPlating];
+    abilityOptions.choice = SpeciesAbilityChoice.Choice2;
+    character.speciesStep.abilityOptions = abilityOptions;
+
+    const restored = marshaller.decodeCharacter(
+      marshaller.decode(marshaller.encodeConstruct(character)),
+    );
+
+    expect(restored.speciesStep?.species).toBe(Species.Custom);
+    expect(restored.speciesStep?.customSpeciesName).toBe('Kzinti');
+    expect(restored.speciesStep?.attributes).toEqual([
+      Attribute.Daring,
+      Attribute.Fitness,
+      Attribute.Reason,
+      Attribute.Presence,
+    ]);
+    expect(restored.speciesStep?.decrementAttributes).toEqual([
+      Attribute.Presence,
+    ]);
+    expect(restored.speciesStep?.talent?.name).toBe('Bold');
+    expect(restored.speciesStep?.abilityOptions?.focuses).toEqual(['Climbing']);
+    expect(restored.speciesStep?.abilityOptions?.implants).toEqual([
+      BorgImplantType.ExoPlating,
+    ]);
+    expect(restored.speciesStep?.abilityOptions?.choice).toBe(
+      SpeciesAbilityChoice.Choice2,
+    );
+  });
+
+  test('round-trips mixed and original species variants', () => {
+    const mixed = Character.createMainCharacter(
+      CharacterType.Starfleet,
+      Era.NextGeneration,
+      2,
+    );
+    mixed.name = 'Mixed Species';
+    mixed.speciesStep = new SpeciesStep(Species.Human);
+    mixed.speciesStep.mixedSpecies = Species.Vulcan;
+    mixed.speciesStep.originalSpecies = Species.Andorian;
+    mixed.speciesStep.attributes = [
+      Attribute.Control,
+      Attribute.Insight,
+      Attribute.Presence,
+    ];
+
+    const restoredMixed = marshaller.decodeCharacter(
+      marshaller.decode(marshaller.encodeConstruct(mixed)),
+    );
+    expect(restoredMixed.speciesStep?.species).toBe(Species.Human);
+    expect(restoredMixed.speciesStep?.mixedSpecies).toBe(Species.Vulcan);
+    expect(restoredMixed.speciesStep?.originalSpecies).toBe(Species.Andorian);
+
+    const customOriginal = Character.createMainCharacter(
+      CharacterType.Starfleet,
+      Era.NextGeneration,
+      2,
+    );
+    customOriginal.name = 'Reclaimed Species';
+    customOriginal.speciesStep = new SpeciesStep(Species.Human);
+    customOriginal.speciesStep.originalSpecies = Species.Custom;
+    customOriginal.speciesStep.customSpeciesName = 'Ocampa';
+
+    const restoredOriginal = marshaller.decodeCharacter(
+      marshaller.decode(marshaller.encodeConstruct(customOriginal)),
+    );
+    expect(restoredOriginal.speciesStep?.originalSpecies).toBe(Species.Custom);
+    expect(restoredOriginal.speciesStep?.customSpeciesName).toBe('Ocampa');
+  });
+
+  test('decodes legacy string species with mixed and original species', () => {
+    const restored = marshaller.decodeCharacter({
+      stereotype: 'mainCharacter',
+      type: 'Starfleet',
+      era: 'NextGeneration',
+      version: 2,
+      name: 'Legacy Species',
+      species: 'Human',
+      mixedSpecies: 'Vulcan',
+      originalSpecies: 'Andorian',
+    });
+
+    expect(restored.speciesStep?.species).toBe(Species.Human);
+    expect(restored.speciesStep?.mixedSpecies).toBe(Species.Vulcan);
+    expect(restored.speciesStep?.originalSpecies).toBe(Species.Andorian);
+    expect(restored.speciesStep?.ability).toBeDefined();
+
+    const customOriginal = marshaller.decodeCharacter({
+      stereotype: 'mainCharacter',
+      type: 'Starfleet',
+      era: 'NextGeneration',
+      version: 2,
+      name: 'Legacy Custom Original',
+      species: 'Human',
+      originalSpecies: 'Custom',
+    });
+    expect(customOriginal.speciesStep?.originalSpecies).toBe(Species.Custom);
+  });
+
+  test('validates the stored species talent against the species ability', () => {
+    const valid = marshaller.decodeCharacter({
+      stereotype: 'mainCharacter',
+      type: 'Starfleet',
+      era: 'NextGeneration',
+      version: 2,
+      name: 'Valid Talent',
+      species: { primary: 'Betazoid', talent: { name: 'Telepathy2e' } },
+    });
+    expect(valid.speciesStep?.ability).toBeDefined();
+
+    const invalid = marshaller.decodeCharacter({
+      stereotype: 'mainCharacter',
+      type: 'Starfleet',
+      era: 'NextGeneration',
+      version: 2,
+      name: 'Invalid Talent',
+      species: { primary: 'Betazoid', talent: { name: 'Bold' } },
+    });
+    expect(invalid.speciesStep?.ability).toBeUndefined();
+  });
+});
+
+describe('marshaller starship detail coverage', () => {
+  test('round-trips non-custom spaceframe talents and a variant', () => {
+    const starship = makePopulatedStarship();
+    starship.spaceframeStep!.talents = [
+      new SelectedTalent('Bold'),
+      new SelectedTalent('Cautious'),
+    ];
+    starship.spaceframeStep!.variant = SpaceframeVariant.Excelsior;
+
+    const restored = marshaller.decodeStarship(
+      marshaller.encodeConstruct(starship),
+    );
+
+    expect(restored.spaceframeModel?.id).toBe(Spaceframe.Galaxy_2E);
+    expect(restored.spaceframeStep?.talents.map((t) => t.name)).toEqual([
+      'Bold',
+      'Cautious',
+    ]);
+    expect(restored.spaceframeStep?.variant).toBe(SpaceframeVariant.Excelsior);
+  });
+
+  test('round-trips solo and simple starship stereotypes', () => {
+    const solo = Starship.createSoloStarship(Era.NextGeneration);
+    solo.name = 'Solo Ship';
+    solo.type = CharacterType.Starfleet;
+    solo.registry = 'NCC-SOLO';
+    solo.serviceYear = 2370;
+    solo.buildType = ShipBuildType.Shuttlecraft;
+    solo.traits = 'Hero Ship';
+
+    const restoredSolo = marshaller.decodeStarship(
+      marshaller.encodeConstruct(solo),
+    );
+    expect(restoredSolo.stereotype).toBe(Stereotype.SoloStarship);
+    expect(restoredSolo.buildType).toBe(ShipBuildType.Shuttlecraft);
+    expect(restoredSolo.name).toBe('Solo Ship');
+    expect(restoredSolo.registry).toBe('NCC-SOLO');
+    expect(restoredSolo.serviceYear).toBe(2370);
+    expect(restoredSolo.traits).toBe('Hero Ship');
+
+    const simple = Starship.createStandardStarship(
+      Era.NextGeneration,
+      CharacterType.Starfleet,
+      2,
+    );
+    simple.name = 'Simple Ship';
+    simple.stereotype = Stereotype.SimpleStarship;
+    simple.simpleStats = new SimpleStats();
+    simple.simpleStats.scale = 2;
+    simple.simpleStats.className = 'Danube';
+    simple.simpleStats.systems = [1, 2, 3, 4, 5, 6];
+    simple.simpleStats.departments = [6, 5, 4, 3, 2, 1];
+
+    const restoredSimple = marshaller.decodeStarship(
+      marshaller.encodeConstruct(simple),
+    );
+    expect(restoredSimple.stereotype).toBe(Stereotype.SimpleStarship);
+    expect(restoredSimple.simpleStats?.scale).toBe(2);
+    expect(restoredSimple.simpleStats?.className).toBe('Danube');
+    expect(restoredSimple.simpleStats?.systems).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(restoredSimple.simpleStats?.departments).toEqual([6, 5, 4, 3, 2, 1]);
+  });
+
+  test('round-trips a mission pod with replacements and a service record', () => {
+    const starship = makePopulatedStarship();
+    starship.missionPodModel = MissionPodHelper.instance().getMissionPodByName(
+      'CommandAndControl',
+      2,
+    );
+    starship.missionPodReplacements = [new SelectedTalent('Bold')];
+
+    const serviceRecord = ServiceRecordList.instance.getByType(
+      ServiceRecord.AgingRelic,
+    )!;
+    starship.serviceRecordStep = new ServiceRecordStep(serviceRecord);
+    starship.serviceRecordStep.selection = 'Larger Crew';
+    starship.serviceRecordStep.system = System.Engines;
+    starship.serviceRecordStep.removedTalent = 'Cautious';
+    starship.serviceRecordStep.selectedTalent = new SelectedTalent('Bold');
+
+    const restored = marshaller.decodeStarship(
+      marshaller.encodeConstruct(starship),
+    );
+
+    expect(restored.missionPodModel?.id).toBe(starship.missionPodModel?.id);
+    expect(restored.missionPodReplacements).toHaveLength(1);
+    expect(restored.missionPodReplacements[0]?.name).toBe('Bold');
+    expect(restored.serviceRecordStep?.type.type).toBe(
+      ServiceRecord.AgingRelic,
+    );
+    expect(restored.serviceRecordStep?.selection).toBe('Larger Crew');
+    expect(restored.serviceRecordStep?.system).toBe(System.Engines);
+    expect(restored.serviceRecordStep?.removedTalent).toBe('Cautious');
+    expect(restored.serviceRecordStep?.selectedTalent?.name).toBe('Bold');
+  });
+
+  test('round-trips every additional weapon load type', () => {
+    const starship = Starship.createStandardStarship(
+      Era.NextGeneration,
+      CharacterType.Starfleet,
+      2,
+    );
+    starship.name = 'Weapons Test';
+
+    starship.additionalWeapons = [
+      new Weapon(
+        UsageCategory.Starship,
+        'Test Phaser',
+        4,
+        WeaponType.ENERGY,
+        EnergyLoadTypeModel.getEnergyLoadTypeModelByType(
+          EnergyLoadType.Phaser,
+          2,
+        ),
+        DeliverySystemModel.allTypes()[1],
+      ),
+      new Weapon(
+        UsageCategory.Starship,
+        'Test Torpedo',
+        5,
+        WeaponType.TORPEDO,
+        TorpedoLoadTypeModel.getTorpedoLoadTypeModelByType(
+          TorpedoLoadType.Photon,
+          2,
+        ),
+        DeliverySystemModel.allTypes()[0],
+      ),
+      new Weapon(
+        UsageCategory.Starship,
+        'Test Mine',
+        3,
+        WeaponType.MINE,
+        MineTypeModel.allTypes(2)[0],
+      ),
+      new Weapon(
+        UsageCategory.Starship,
+        'Test Tractor',
+        2,
+        WeaponType.CAPTURE,
+        CaptureTypeModel.getCaptureTypeModelByType(CaptureType.Tractor),
+      ),
+      new Weapon(UsageCategory.Character, "Bat'leth", 5, WeaponType.MELEE),
+    ];
+
+    const restored = marshaller.decodeStarship(
+      marshaller.encodeConstruct(starship),
+    );
+
+    expect(restored.additionalWeapons.map((w) => w.name)).toEqual([
+      'Phaser Banks',
+      'Photon Cannons',
+      'Blackout Mines',
+      'Tractor Beam',
+      "Bat'leth",
+    ]);
+    expect(restored.additionalWeapons.map((w) => w.type)).toEqual([
+      WeaponType.ENERGY,
+      WeaponType.TORPEDO,
+      WeaponType.MINE,
+      WeaponType.CAPTURE,
+      WeaponType.MELEE,
+    ]);
+    expect(restored.additionalWeapons[0].loadType?.type).toBe(
+      EnergyLoadType.Phaser,
+    );
+    expect(restored.additionalWeapons[1].loadType?.type).toBe(
+      TorpedoLoadType.Photon,
+    );
+    expect(restored.additionalWeapons[2].loadType).toBeDefined();
+    expect(restored.additionalWeapons[3].loadType?.type).toBe(
+      CaptureType.Tractor,
+    );
+    expect(restored.additionalWeapons[4].usageCategory).toBe(
+      UsageCategory.Character,
+    );
+  });
+
+  test('hydrates expanded munitions from talent details', () => {
+    const starship = Starship.createStandardStarship(
+      Era.NextGeneration,
+      CharacterType.Starfleet,
+      2,
+    );
+    starship.name = 'Munitions Test';
+    starship.additionalTalents = [
+      new SelectedTalent(TALENT_NAME_EXPANDED_MUNITIONS),
+    ];
+
+    const json = marshaller.decode(marshaller.encodeConstruct(starship));
+    json.talentDetails = [
+      {
+        weapon: {
+          usageCategory: 'Starship',
+          type: 'TORPEDO',
+          name: 'Photon Torpedoes',
+          baseDice: 4,
+          loadType: 'Photon',
+          deliverySystem: 'Banks',
+        },
+      },
+    ];
+
+    const restored = marshaller.decodeStarship(marshaller.encode(json));
+    const talent = restored.additionalTalents[0];
+    expect(talent.name).toBe(TALENT_NAME_EXPANDED_MUNITIONS);
+    const weapon = talent.weapon as Weapon;
+    expect(weapon).toBeInstanceOf(Weapon);
+    expect(weapon.name).toBe('Photon Torpedoes');
+    expect(weapon.type).toBe(WeaponType.TORPEDO);
+  });
+});
+
+describe('marshaller token coverage', () => {
+  test('round-trips a token with optional appearance fields', () => {
+    const token = TokenModel.createDefault();
+    token.rankIndicator = Rank.Lieutenant;
+    token.divisionColor = '#123456';
+    token.facialHairType = [FacialHairType.LargeBeard1];
+    token.extras = [ExtraType.Freckles];
+
+    const encoded = marshaller.encodeToken(new TokenConfig(token, true, true));
+    const restored = marshaller.decodeToken(encoded) as TokenConfig;
+
+    expect(restored).toBeInstanceOf(TokenConfig);
+    expect(restored.rounded).toBe(true);
+    expect(restored.bordered).toBe(true);
+    expect(restored.token.primarySpecies).toBe(token.primarySpecies);
+    expect(restored.token.speciesOption).toBe(token.speciesOption);
+    expect(restored.token.uniformEra).toBe(token.uniformEra);
+    expect(restored.token.rankIndicator).toBe(Rank.Lieutenant);
+    expect(restored.token.divisionColor).toBe('#123456');
+    expect(restored.token.facialHairType).toEqual([FacialHairType.LargeBeard1]);
+    expect(restored.token.extras).toEqual([ExtraType.Freckles]);
+  });
+
+  test('round-trips an image token', () => {
+    const encoded = marshaller.encodeToken(
+      new ImageConfig('image/png', 'abc123'),
+    );
+    const restored = marshaller.decodeToken(encoded) as ImageConfig;
+
+    expect(restored).toBeInstanceOf(ImageConfig);
+    expect(restored.type).toBe('image/png');
+    expect(restored.contents).toBe('abc123');
+  });
+
+  test('decodes a legacy top-level secondary species', () => {
+    const restored = marshaller.decodeToken({
+      imageType: 'token',
+      secondarySpecies: 'Vulcan',
+      token: { primarySpecies: 'Human', secondarySpecies: 'Vulcan' },
+    }) as TokenConfig;
+
+    expect(restored.token.primarySpecies).toBe(Species.Human);
+    expect(restored.token.secondarySpecies).toBe(Species.Vulcan);
+  });
+});
+
+describe('marshaller character improvements coverage', () => {
+  test('round-trips every character advancement choice', () => {
+    const character = Character.createMainCharacter(
+      CharacterType.Starfleet,
+      Era.NextGeneration,
+      2,
+    );
+    character.name = 'Improvements Test';
+    character.speciesStep = new SpeciesStep(Species.Human);
+
+    const focus = new CharacterAdvancementStep();
+    focus.choice = CharacterAdvancementChoice.Focus;
+    focus.value = 'Astrophysics';
+    focus.removeValue = 'Piloting';
+
+    const value = new CharacterAdvancementStep();
+    value.choice = CharacterAdvancementChoice.Value;
+    value.value = 'Duty';
+    value.removeValue = 'Honor';
+
+    const attribute = new CharacterAdvancementStep();
+    attribute.choice = CharacterAdvancementChoice.Attribute;
+    attribute.value = Attribute.Insight;
+    attribute.removeValue = Attribute.Presence;
+
+    const department = new CharacterAdvancementStep();
+    department.choice = CharacterAdvancementChoice.Department;
+    department.value = Department.Science;
+    department.removeValue = Department.Medicine;
+
+    const talent = new CharacterAdvancementStep();
+    talent.choice = CharacterAdvancementChoice.Talent;
+    talent.value = new SelectedTalent('Bold');
+    talent.removeValue = new SelectedTalent('Cautious');
+    talent.log = 2;
+    talent.logCallback = 3;
+
+    const promotion = new Promotion(
+      new CharacterRank('Commander', Rank.Commander),
+      ModificationType.Demotion,
+    );
+    const reputation = new ReputationChangeStep(-1);
+
+    character.improvements = [
+      focus,
+      value,
+      attribute,
+      department,
+      talent,
+      promotion,
+      reputation,
+    ];
+
+    const restored = marshaller.decodeCharacter(
+      marshaller.decode(marshaller.encodeConstruct(character)),
+    );
+
+    expect(restored.improvements).toHaveLength(7);
+
+    const restoredFocus = restored.improvements[0] as CharacterAdvancementStep;
+    expect(restoredFocus.choice).toBe(CharacterAdvancementChoice.Focus);
+    expect(restoredFocus.value).toBe('Astrophysics');
+    expect(restoredFocus.removeValue).toBe('Piloting');
+
+    const restoredValue = restored.improvements[1] as CharacterAdvancementStep;
+    expect(restoredValue.choice).toBe(CharacterAdvancementChoice.Value);
+    expect(restoredValue.value).toBe('Duty');
+    expect(restoredValue.removeValue).toBe('Honor');
+
+    const restoredAttribute = restored
+      .improvements[2] as CharacterAdvancementStep;
+    expect(restoredAttribute.choice).toBe(CharacterAdvancementChoice.Attribute);
+    expect(restoredAttribute.value).toBe(Attribute.Insight);
+    expect(restoredAttribute.removeValue).toBe(Attribute.Presence);
+
+    const restoredDepartment = restored
+      .improvements[3] as CharacterAdvancementStep;
+    expect(restoredDepartment.choice).toBe(
+      CharacterAdvancementChoice.Department,
+    );
+    expect(restoredDepartment.value).toBe(Department.Science);
+    expect(restoredDepartment.removeValue).toBe(Department.Medicine);
+
+    const restoredTalent = restored.improvements[4] as CharacterAdvancementStep;
+    expect(restoredTalent.choice).toBe(CharacterAdvancementChoice.Talent);
+    expect((restoredTalent.value as SelectedTalent).name).toBe('Bold');
+    expect((restoredTalent.removeValue as SelectedTalent).name).toBe(
+      'Cautious',
+    );
+    expect(restoredTalent.log).toBe(2);
+    expect(restoredTalent.logCallback).toBe(3);
+
+    const restoredPromotion = restored.improvements[5] as Promotion;
+    expect(restoredPromotion).toBeInstanceOf(Promotion);
+    expect(restoredPromotion.type).toBe(ModificationType.Demotion);
+    expect(restoredPromotion.rank.id).toBe(Rank.Commander);
+
+    const restoredReputation = restored.improvements[6] as ReputationChangeStep;
+    expect(restoredReputation).toBeInstanceOf(ReputationChangeStep);
+    expect(restoredReputation.reputation).toBe(-1);
   });
 });
