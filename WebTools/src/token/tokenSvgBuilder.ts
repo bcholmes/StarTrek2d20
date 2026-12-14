@@ -62,7 +62,9 @@ export class TokenSvgBuilder {
         ? EnterpriseEraStarfleetLogoGradient
         : '') +
       `<clipPath id="roundClipPath">
-                        <circle cx="200px" cy="200px" r="200px" fill="` + token.backgroundColor + `" />
+                        <circle cx="200px" cy="200px" r="200px" fill="` +
+      token.backgroundColor +
+      `" />
                     </clipPath>` +
       RankIndicatorCatalog.instance.getBorderRankDefinitions(
         token,
@@ -74,7 +76,9 @@ export class TokenSvgBuilder {
       '<g id="background"' +
       (rounded ? ' clip-path="url(#roundClipPath)"' : '') +
       ' >' +
-      `<rect width="400px" height="400px" x="0" y="0" fill="` + token.backgroundColor + `"/>` +
+      `<rect width="400px" height="400px" x="0" y="0" fill="` +
+      token.backgroundColor +
+      `"/>` +
       '<g' +
       (rounded ? ' transform="translate(-40,0)"' : '') +
       '>' +
