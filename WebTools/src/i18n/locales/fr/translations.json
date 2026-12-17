@@ -73,7 +73,7 @@
 
     "TokenCreator.section.extras": "Extras",
 
-    "TokenCreator.section.extras.background": "Couleur d’arrière-plan",
+    "TokenCreator.section.extras.backgroundColor": "Couleur d’arrière-plan",
     "TokenCreator.section.extras.ears": "Oreilles",
     "TokenCreator.section.extras.face": "Visage",
     "TokenCreator.section.extras.forehead": "Front",

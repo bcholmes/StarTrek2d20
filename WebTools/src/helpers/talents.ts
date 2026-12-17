@@ -3380,9 +3380,13 @@ export class Talents {
         new SourcePrerequisite(Source.ShackletonExpanse),
         new EraPrerequisite(Era.NextGeneration),
         new SpeciesPrerequisite(Species.Akaru, true),
+        new Version1Prerequisite(),
       ],
       1,
-      'Akaru',
+      new TalentCategorization(
+        TalentCategory.Species,
+        Species.Akaru,
+      ),
     ),
     new TalentModel(
       'Charming Demeanor',
@@ -3393,7 +3397,10 @@ export class Talents {
         new SpeciesPrerequisite(Species.Akaru, true),
       ],
       1,
-      'Akaru',
+      new TalentCategorization(
+        TalentCategory.Species,
+        Species.Akaru,
+      ),
     ),
     new TalentModel(
       'Water Glassing',
@@ -3455,6 +3462,7 @@ export class Talents {
         new SourcePrerequisite(Source.ShackletonExpanse),
         new EraPrerequisite(Era.NextGeneration),
         new SpeciesPrerequisite(Species.Qofuari, true),
+        new Version1Prerequisite(),
       ],
       1,
       'Qofuari',

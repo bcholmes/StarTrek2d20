@@ -3073,6 +3073,10 @@
 
     "Species.formerSpecies.text": "{{primarySpecies}} (originally {{otherSpecies}})",
 
+    "SpeciesAbility.akaru": "A Better Path",
+
+    "SpeciesAbility.akaru.description": "Akaru value efficiency in all things, including when working on problems or tasks. Whenever you succeed at a task roll during an extended task, your Impact is increased by +1.",
+
     "SpeciesAbility.andorian": "Intense",
 
     "SpeciesAbility.andorian.description": "When you succeed at a task where you purchased one or more d20s by adding to Threat, you generate 1 bonus Momentum for each d20 purchased. Bonus Momentum may not be saved.",
@@ -3152,6 +3156,10 @@
     "SpeciesAbility.caitian": "Feline Form",
 
     "SpeciesAbility.caitian.description": "See pg. 28 of the _Species Sourcebook_",
+
+    "SpeciesAbility.calMirran": "Crystalline",
+
+    "SpeciesAbility.calMirran.description": "Your adaptable, crystalline form is durable and can shift to suit almost any environment. Your maximum Stress is increased by your Science Department, and you have Protection 1.",
 
     "SpeciesAbility.cardassian": "Healthy Suspicions",
 
@@ -3364,6 +3372,10 @@
 
     "SpeciesAbility.pendari.description": "You gain 1 Protection which stacks with the benefits of any armor worn. Further, when another character attempts First Aid to heal you, they may re-roll a d20.",
 
+    "SpeciesAbility.qofuari": "Nimble",
+
+    "SpeciesAbility.qofuari.description": "Your agile body allows you to navigate your environment more efficiently. When you encounter difficult terrain during movement, you may reduce the Momentum cost of that terrain by 1. You may also reroll 1d20 on any **Fitness + Conn** task attempted when you take the _Sprint_ major action.",
+
     "SpeciesAbility.rakhari": "Disciplined Mind",
 
     "SpeciesAbility.rakhari.description": "The brutal laws that the Rakhari government has passed over the years has kept the population under control but led to most Rakhari being too afraid to share their intimate thoughts in public. This has led to several Rakhari becoming particularly adept at not only shielding their emotions while around others but also being able to discern the true feelings of those they communicate with. When someone attempts to read your thoughts or emotions, or otherwise make telepathic contact with you (including telepathic attack), you may prevent the telepath by suffering 2 Stress. When you attempt an Insight task to discern if someone is lying, you may re-roll one d20.",
@@ -3427,6 +3439,10 @@
     "SpeciesAbility.vauNAkat": "Neuroflux",
 
     "SpeciesAbility.vauNAkat.description": "See pg. 110 of the _Species Sourcebook_",
+
+    "SpeciesAbility.vinShari": "Osseous Defence",
+
+    "SpeciesAbility.vinShari.description": "Your skeleton is hardened and reinforced to withstand severe harm, and a ring of iron-hard bone extends from your collar and shoulders to shield your head and neck. You have Protection 1, which increases by +1 when you are in Cover.",
 
     "SpeciesAbility.vorta": "The Voice of the Founders",
 
@@ -3936,6 +3952,10 @@
     "Talent.cautiousSecurity": "Cautious: Security",
 
     "Talent.cautiousSecurity.description": "Whenever you attempt a Task with Security, and you buy one or more d20s by spending Momentum, you may re-roll a single d20.",
+
+    "Talent.charmingDemeanor": "Charming Demeanor",
+
+    "Talent.charmingDemeanor.description2e": "Akaru are a robust and passionate people and readily build relationships with others. Whenever you engage in a social interaction or social conflict with another character, you may reroll a single d20 in your dice pool. In addition, if you succeed in that task, you gain 1 bonus Momentum.",
 
     "Talent.chiefOfStaff": "Chief of Staff",
 
@@ -4992,6 +5012,10 @@
     "Talent.menacingX.description2e": "When a creature with this rule enters a scene, immediately add X Threat. This applies whether the NPC is an adversary or an ally.",
     "Talent.menacingX.error": "Please select a value for X.",
 
+    "Talent.mentalImaging": "Mental Imaging",
+
+    "Talent.mentalImaging.description2e": "You can envision complicated technology and project the details forward, yielding results with the accuracy of real-world testing. Provided with a schematic or the time to inspect an unfamiliar device, you can quickly determine its use and any necessary repairs. This also makes you an excellent game player; imagine multiple choices and follow their consequences along branching paths to develop the best response. When you attempt a task involving Reason, you may re-roll one d20. In addition, when you succeed at a Reason-based task which is subject to time pressure, the Momentum cost to reduce the time taken is reduced to 1.",
+
     "Talent.mentalRepository": "Mental Repository",
 
     "Talent.mentalRepository.description2e": "Using extensive mental conditioning, you have access to memories with unprecedented clarity and accuracy. You may treat Obtain Information as if it were an Immediate Momentum spend, but the answers to these questions can only come from information you would already know and remember.",
@@ -5654,6 +5678,10 @@
 
     "Talent.showOff.description": "You tend to show off, sometimes doing things the hard way just to demonstrate that you can. When you attempt a task, you may choose to increase the Difficulty by 1. If you succeed, you gain 2 bonus Momentum. Bonus Momentum cannot be saved.",
 
+    "Talent.silentScream": "Silent Scream",
+
+    "Talent.silentScream.description2e": "The VinShari’s bone collars allow them to attenuate their vocal cords to achieve harmonic resonance in a silent scream that can cause pain, unconsciousness, and death. Two or more VinShari harmonizing together can shatter bone. The silent scream can be used as a ranged weapon (Inflicting a Stun or Deadly Injury with a Severity of 2, and with the Area and Piercing qualities). Other VinShari with this talent may assist these attacks, with each VinShari assisting adding +1 to the Severity.",
+
     "Talent.significantRelicsSpecialRule": "Significant Relics",
 
     "Talent.significantRelicsSpecialRule.description": "See pg. 70 of the _Allies and Adversaries_ book.",
@@ -5948,6 +5976,10 @@
 
     "Talent.theoryIntoPractice.description2e": "When you succeed at a task using Engineering or Science where you gain the additional d20 from the Testing a Theory talent, or which benefits from a trait that represents a hypothesis you’ve made, you generate 2 bonus Momentum. Bonus Momentum may not be saved.",
 
+    "Talent.timeRefraction": "Time Refraction",
+
+    "Talent.timeRefraction.description2e": "With training, Cal-Mirrans can absorb tachyon radiation and use it to refract space-time, bending their surroundings slightly into the future or past. The more radiation, the further the slide, but the greater the risk – too much refraction can result in severe physical or mental damage and a weakening of their crystalline matrix. By spending a point of Determination and attempting an **Insight + Science** task, the character can perceive a glimpse of the past or future as if they were in that location at that time. The Difficulty of this task is based on how far into the past or future the character is looking; a glimpse of up to a minute earlier or later is Difficulty 1, up to an hour is Difficulty 2, up to a day is Difficulty 3, and longer durations have a higher Difficulty at the gamemaster’s discretion. Success allows the character to ask one question, plus one extra question per Momentum spent, about events in that time and place. Glimpses of the future are subject to change, as future events are not fixed. Failure on this test inflicts a Deadly Injury with a Severity equal to twice the Difficulty.",
+
     "Talent.thoroughAndMethodical": "Thorough and Methodical",
 
     "Talent.thoroughAndMethodical.description": "See pg. 17 of the _Species Sourcebook_",
@@ -6088,6 +6120,10 @@
 
     "Talent.visitEveryStar.description2e": "You gain an additional focus, and one of your focuses (either the one gained from this talent, or an existing one) must relate to Astronavigation, Stellar Cartography, or a similar field of space science. Further, when you succeed at a navigation-related task, you gain 1 bonus Momentum due to your knowledge and familiarity. Bonus Momentum cannot be saved.",
 
+    "Talent.vocalGymnastics": "Vocal Gymnastics",
+
+    "Talent.vocalGymnastics.description2e": "VinShari are among the best singers in the Shackleton Expanse, perhaps even the Beta Quadrant. They are also experts at ventriloquism and mimicking voices. A VinShari with this talent can mimic any voice they have heard, and most non-vocal sounds they hear, accurate to a degree where even a computer analysis cannot distinguish the mimicry from the real thing. When you attempt a task roll to distract or deceive someone using this mimicry, you gain one automatic success.",
+
     "Talent.voiceOfAuthority": "Voice of Authority",
 
     "Talent.voiceOfAuthority.description2e": "When you Assist someone, and use your Presence to do so, you may add 2 Threat to treat your assistance die as if it had rolled a 1 instead of rolling it.",
@@ -6127,6 +6163,10 @@
     "Talent.wary": "Wary",
 
     "Talent.wary.description2e": "When you attempt a task to detect an enemy or hazard, you may re-roll one d20.",
+
+    "Talent.waterGlassing": "Water Glassing",
+
+    "Talent.waterGlassing.description2e": "A Cal-mirran can learn to “glass” water on contact, i.e., harden it temporarily, similar to freezing, but without expansion or temperature change. Glassing can create tools or be used for defense. It is a skill that must be mastered and it requires concentration. Advanced glassers can harden anywhere from an amount of water equal to their own body’s volume, to large swaths of ocean, but the larger the volume and the longer it is held, the greater the strain on the Cal-Mirran mind. Glassing requires a **Fitness + Science** task, with a Difficulty determined by the quantity of water being affected, and the character suffers Stress equal to twice that Difficulty.",
 
     "Talent.web": "Web",
 

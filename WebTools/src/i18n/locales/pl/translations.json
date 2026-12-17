@@ -606,7 +606,22 @@
     "SupportingCharacter.speciesBonus": "Korzyści wynikające z gatunku",
 
     "SystemGenerationPage.selectQuadrant": "Wybierz kwadrant",
+    "SystemGenerationPage.worldClassification": "Klasyfikacja świata",
+
+    "SystemGenerationPage.worldClassification.instruction": "Dodaj główny świat z klasy:",
+    "SystemGenerationPage.worldClassification.any": "Dowolna klasa głównego świata",
+
     "SystemGenerationPage.generateSector": "Generuj sektor",
+    "SystemGenerationPage.generateSystem": "Generuj system",
+    "SystemGenerationPage.region": "Kwadrant / Region",
+
+    "SystemGenerationPage.type.sector": "Sektor",
+    "SystemGenerationPage.type.system": "System",
+
+    "SystemGenerationPage.star": "Gwiezdna klasyfikacja",
+
+    "SystemGenerationPage.star.instruction": "Posiada gwiazdę następującej kategorii:",
+    "SystemGenerationPage.star.any": "Dowolna kategoria gwiazdy",
 
     "TacticalAssetsPage.instruction": "Dodaj zasób do Twojej listy zasobów.",
     "TacticalAssetsPage.assets": "Lista zasobów",
@@ -1203,6 +1218,7 @@
     "CareerEvent.common.76.description": "Twoja postać brała udział w misji obserwacyjnej, badającej zachowanie społeczności z cywilizacji przedwarpowej. Takie obserwacje odbywają się z dużego dystansu, np. z orbity, ale także z bliska - ze specjalnie ukrytych ambon obserwacyjnych oraz przez personel ukryty/przebrany za przedstawicieli badanej społeczności. Gwiezdna Flota zdobywa w ten sposób wiedzę o historii i rozwoju danej kultury, a także zaawansowaniu technicznemu - zwłaszcza w tych cywilizacjach, które rozpoczynają erę lotów kosmicznych i w ciągu kolejnych kilku pokoleń bedą mogły uzyskać zdolność do lotów warp.",
 
     "CareerEvent.common.77.name": "Wynalezienie komputera duotronicznego",
+    "CareerEvent.common.77.description": "Richard Daystrom wraz z zespołem wynalazł komputery duotroniczne w 2243r., umożliwiając szybki rozwój nauk informatycznych. Dostał za to nagrody Nobla i Zee-Magnees. Ten przełom wdrożono w projektach okrętów kosmicznych w ciągu kolejnych lat. Federacyjne okręty klasy Constitution były jednymi z pierwszych, które posiadały duotroniczne rdzenie komputera pokładowego. To rozwiązanie nie było ograniczone tylko do Federacji, pomimo wysiłków Gwiezdnej Floty, Klingoni i Romulanie szybko zdobyli tę technologię - czy to drogą szpiegostwa czy pozyskując ją z wraków okrętów, i włączyli ją do najnowszych generacji własnych okrętów, takich jak np. klingoński krążownik D7.",
 
     "CareerEvent.common.78.name": "Atak logicznych ekstremistów",
 
@@ -1669,6 +1685,26 @@
     "HeadType.elfin": "Drobna, filigranowa szczęka",
     "HeadType.pillShaped": "Ciężka, w kształcie pigułki",
     "HeadType.roundedHeavy": "Zaokrąglona i ciężka",
+
+    "LifepathTalentReview.title": "Sprawdź talenty",
+    "LifepathTalentReview.optional": "Możesz wybrać ten talent teraz lub pozostawić go do sprawdzenia później.",
+    "LifepathTalentReview.instruction": "Sprawdź lub zmień talenty, pogrupowane wg czasu ich nabycia. Uzupełnij braki przed końcem.",
+    "LifepathTalentReview.remaining_one": "Talenty do wybrania: {{count}}.",
+    "LifepathTalentReview.remaining_other": "Talenty do wybrania: {{count}}.",
+    "LifepathTalentReview.complete": "Wszystkie talenty zostały wybrane.",
+
+    "LifepathTalentReview.origin.species": "Gatunki",
+    "LifepathTalentReview.origin.earlyOutlook": "Wychowanie",
+    "LifepathTalentReview.origin.education": "Wykształcenie",
+    "LifepathTalentReview.origin.career": "Długość kariery",
+    "LifepathTalentReview.origin.finishingTouches": "Ostatnie szlify",
+
+    "LifepathTalentReview.error.missing": "Wybierz talent zanim przejdziesz dalej.",
+    "LifepathTalentReview.error.ineligible": "Ten talent nie spełnia już wymagań dotyczących etapu lub limitów związanych z rangą postaci.",
+    "LifepathTalentReview.error.details": "Uzupełnij opis wymagań talentu.",
+    "LifepathTalentReview.error.duplicate": "Wybierz inną opcję dla tego talentu wybieranego ponownie.",
+
+    "LifepathTalentReview.originError": "{{origin}}: {{error}}",
 
     "ModificationType.name.demotion": "Degradacja",
     "ModificationType.name.promotion": "Awans",

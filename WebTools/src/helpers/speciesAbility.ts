@@ -90,6 +90,7 @@ export class SpeciesAbilityList {
       Species.Argrathi,
       Source.GammaQuadrant,
     ),
+    [Species.Akaru]: new SpeciesAbility(Species.Akaru, Source.ShackletonExpanse),
     [Species.Andorian]: new SpeciesAbility(Species.Andorian),
     [Species.Android]: new SpeciesAbility(
       Species.Android,
@@ -150,6 +151,10 @@ export class SpeciesAbilityList {
     [Species.Caitian]: new SpeciesAbility(
       Species.Caitian,
       Source.SpeciesSourcebook,
+    ),
+    [Species.CalMirran]: new SpeciesAbility(
+      Species.CalMirran,
+      Source.ShackletonExpanse,
     ),
     [Species.Cetacean]: new SpeciesAbility(
       Species.Cetacean,
@@ -321,6 +326,10 @@ export class SpeciesAbilityList {
       Species.Pendari,
       Source.DeltaQuadrant,
     ),
+    [Species.Qofuari]: new SpeciesAbility(
+      Species.Qofuari,
+      Source.ShackletonExpanse,
+    ),
     [Species.Rakhari]: new SpeciesAbility(
       Species.Rakhari,
       Source.GammaQuadrant,
@@ -367,6 +376,10 @@ export class SpeciesAbilityList {
     [Species.VauNAkat]: new SpeciesAbility(
       Species.VauNAkat,
       Source.SpeciesSourcebook,
+    ),
+    [Species.VinShari]: new SpeciesAbility(
+      Species.VinShari,
+      Source.ShackletonExpanse,
     ),
     [Species.Vorta]: new SpeciesAbility(
       Species.Vorta,
