@@ -3383,10 +3383,7 @@ export class Talents {
         new Version1Prerequisite(),
       ],
       1,
-      new TalentCategorization(
-        TalentCategory.Species,
-        Species.Akaru,
-      ),
+      new TalentCategorization(TalentCategory.Species, Species.Akaru),
     ),
     new TalentModel(
       'Charming Demeanor',
@@ -3397,10 +3394,7 @@ export class Talents {
         new SpeciesPrerequisite(Species.Akaru, true),
       ],
       1,
-      new TalentCategorization(
-        TalentCategory.Species,
-        Species.Akaru,
-      ),
+      new TalentCategorization(TalentCategory.Species, Species.Akaru),
     ),
     new TalentModel(
       'Water Glassing',

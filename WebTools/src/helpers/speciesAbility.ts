@@ -90,7 +90,10 @@ export class SpeciesAbilityList {
       Species.Argrathi,
       Source.GammaQuadrant,
     ),
-    [Species.Akaru]: new SpeciesAbility(Species.Akaru, Source.ShackletonExpanse),
+    [Species.Akaru]: new SpeciesAbility(
+      Species.Akaru,
+      Source.ShackletonExpanse,
+    ),
     [Species.Andorian]: new SpeciesAbility(Species.Andorian),
     [Species.Android]: new SpeciesAbility(
       Species.Android,
