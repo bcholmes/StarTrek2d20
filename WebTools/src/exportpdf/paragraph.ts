@@ -123,12 +123,14 @@ export class Line {
   writeTextBlocks(color: SimpleColor, offset: number = 0) {
     let x = this.bottom().x + offset;
     this.blocks.forEach((textBlock) => {
-      textBlock.writeToPage(x,
+      textBlock.writeToPage(
+        x,
         textBlock.superscript
           ? this.bottom().y + (this.height() - textBlock.height)
           : this.bottom().y,
-          this.page,
-          color);
+        this.page,
+        color,
+      );
       x += textBlock.width;
     });
   }

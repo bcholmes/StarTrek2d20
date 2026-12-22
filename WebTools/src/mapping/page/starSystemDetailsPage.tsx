@@ -59,20 +59,22 @@ const StarSystemDetailsPageBase: React.FC<IStarSystemDetailsPageProperties> = ({
 
   const exportPdf = () => {
     setLoadingExport(true);
-    import(/* webpackChunkName: 'export' */ '../../exportpdf/generatedStarSystemSheet').then(
-      async ({ GeneratedStarSystemSheet }) => {
-        setLoadingExport(false);
+    import(
+      /* webpackChunkName: 'export' */ '../../exportpdf/generatedStarSystemSheet'
+    ).then(async ({ GeneratedStarSystemSheet }) => {
+      setLoadingExport(false);
 
-        const pdfDoc = await new GeneratedStarSystemSheet().generatePdf(starSystem);
+      const pdfDoc = await new GeneratedStarSystemSheet().generatePdf(
+        starSystem,
+      );
 
-        const pdfBytes = await pdfDoc.save();
-        download(
-          pdfBytes,
-          'System-' + starSystem.name + '.pdf',
-          'application/pdf',
-        );
-      },
-    );
+      const pdfBytes = await pdfDoc.save();
+      download(
+        pdfBytes,
+        'System-' + starSystem.name + '.pdf',
+        'application/pdf',
+      );
+    });
   };
 
   if (!starSystem) {

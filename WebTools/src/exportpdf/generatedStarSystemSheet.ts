@@ -1,5 +1,5 @@
-import { PDFDocument, PDFPage } from '@cantoo/pdf-lib';
-import { CompanionType, StarSystem } from '../mapping/table/starSystem';
+import { PDFDocument, type PDFPage } from '@cantoo/pdf-lib';
+import { CompanionType, type StarSystem } from '../mapping/table/starSystem';
 import fontkit from '@pdf-lib/fontkit';
 import { FontLibrary, FontType } from './fontLibrary';
 import { fontLoader2e } from './fontLoader';
@@ -12,7 +12,7 @@ import i18next from 'i18next';
 import { SubTitle } from './subTitle';
 import { Paragraph } from './paragraph';
 import { FontOptions } from './fontOptions';
-import { World } from '../mapping/table/world';
+import { type World } from '../mapping/table/world';
 
 export class GeneratedStarSystemSheet {
   fonts: FontLibrary = new FontLibrary();
@@ -85,9 +85,13 @@ export class GeneratedStarSystemSheet {
     }
 
     const page = pdf.addPage(extraPages[0]);
-    let column = await this.fixedTextColumns(extraPages, pdf);
+    const column = await this.fixedTextColumns(extraPages, pdf);
 
-    let pageArea = this.populateStarDetails(new PageArea(column, page), pdf, starSystem);
+    let pageArea = this.populateStarDetails(
+      new PageArea(column, page),
+      pdf,
+      starSystem,
+    );
     pageArea = this.populateWorldDetails(pageArea, pdf, starSystem);
   }
 
@@ -109,11 +113,12 @@ export class GeneratedStarSystemSheet {
       const innerWorlds: World[] = starSystem.worldsAndSatelliteWorlds.filter(
         (w) => w.orbitalRadius < starSystem.gardenZoneInnerRadius,
       );
-      const ecosphereWorlds: World[] = starSystem.worldsAndSatelliteWorlds.filter(
-        (w) =>
-          w.orbitalRadius >= starSystem.gardenZoneInnerRadius &&
-          w.orbitalRadius < starSystem.gardenZoneOuterRadius,
-      );
+      const ecosphereWorlds: World[] =
+        starSystem.worldsAndSatelliteWorlds.filter(
+          (w) =>
+            w.orbitalRadius >= starSystem.gardenZoneInnerRadius &&
+            w.orbitalRadius < starSystem.gardenZoneOuterRadius,
+        );
       const outerWorlds: World[] = starSystem.worldsAndSatelliteWorlds.filter(
         (w) => w.orbitalRadius >= starSystem.gardenZoneOuterRadius,
       );
@@ -126,7 +131,6 @@ export class GeneratedStarSystemSheet {
       const worldLists = [innerWorlds, ecosphereWorlds, outerWorlds];
 
       if (pageArea != null) {
-
         for (let i = 0; i < titles.length; i++) {
           const worlds = worldLists[i];
           const title = titles[i];
@@ -142,12 +146,18 @@ export class GeneratedStarSystemSheet {
               const attributes = worlds[j].attributeList;
               if (attributes.length) {
                 attributes.forEach((a, index) => {
-                  paragraph.append(a.name + ": ", new FontOptions(9, FontType.Bold), tealColour2e);
+                  paragraph.append(
+                    a.name + ': ',
+                    new FontOptions(9, FontType.Bold),
+                    tealColour2e,
+                  );
                   paragraph.append(a.value, new FontOptions(9));
                   paragraph.write();
 
                   pageArea = paragraph.nextArea(pageArea.page);
-                  paragraph = paragraph.nextParagraph(index === (attributes.length-1) ? 2 : 0.2);
+                  paragraph = paragraph.nextParagraph(
+                    index === attributes.length - 1 ? 2 : 0.2,
+                  );
                 });
               }
             }
@@ -165,7 +175,6 @@ export class GeneratedStarSystemSheet {
     return pageArea;
   }
 
-
   populateStarDetails(
     pageArea: PageArea,
     pdf: PDFDocument,
@@ -180,21 +189,35 @@ export class GeneratedStarSystemSheet {
 
     if (pageArea != null) {
       let paragraph = new Paragraph(pageArea.page, pageArea.column, this.fonts);
-      paragraph.append(i18next.t('StarSystem.star.spectralClass') + ": ", new FontOptions(9, FontType.Bold), tealColour2e);
+      paragraph.append(
+        i18next.t('StarSystem.star.spectralClass') + ': ',
+        new FontOptions(9, FontType.Bold),
+        tealColour2e,
+      );
       paragraph.append(starSystem.star.description, new FontOptions(9));
       paragraph.write();
       pageArea = paragraph.nextArea(pageArea.page);
 
       paragraph = paragraph.nextParagraph(0.2);
       if (paragraph) {
-        paragraph.append(i18next.t('StarSystem.star.mass') + ": ", new FontOptions(9, FontType.Bold), tealColour2e);
-        paragraph.append(i18next.t('StarSystem.star.massInSols', {
-          "mass": "" + starSystem.star.mass.toFixed(2)
-        }), new FontOptions(9));
+        paragraph.append(
+          i18next.t('StarSystem.star.mass') + ': ',
+          new FontOptions(9, FontType.Bold),
+          tealColour2e,
+        );
+        paragraph.append(
+          i18next.t('StarSystem.star.massInSols', {
+            mass: '' + starSystem.star.mass.toFixed(2),
+          }),
+          new FontOptions(9),
+        );
 
-        paragraph.append(" (" + starSystem.star.massInKgs.toFixed(4) + " x 10", new FontOptions(9))
-        paragraph.append("30", new FontOptions(6, FontType.Standard, true))
-        paragraph.append("kg)", new FontOptions(9))
+        paragraph.append(
+          ' (' + starSystem.star.massInKgs.toFixed(4) + ' x 10',
+          new FontOptions(9),
+        );
+        paragraph.append('30', new FontOptions(6, FontType.Standard, true));
+        paragraph.append('kg)', new FontOptions(9));
         paragraph.write();
         pageArea = paragraph.nextArea(pageArea.page);
 
@@ -202,12 +225,18 @@ export class GeneratedStarSystemSheet {
       }
 
       if (paragraph) {
-        paragraph.append(i18next.t('StarSystem.star.luminosity') + ": ", new FontOptions(9, FontType.Bold), tealColour2e);
-        paragraph.append(starSystem.star.luminosityValue.toFixed(4), new FontOptions(9));
+        paragraph.append(
+          i18next.t('StarSystem.star.luminosity') + ': ',
+          new FontOptions(9, FontType.Bold),
+          tealColour2e,
+        );
+        paragraph.append(
+          starSystem.star.luminosityValue.toFixed(4),
+          new FontOptions(9),
+        );
         paragraph.write();
         pageArea = paragraph.nextArea(pageArea.page);
       }
-
     }
     pageArea = pageArea.areaWithAtLeast(40);
     pageArea = pageArea.bottomAfter(13);
@@ -221,16 +250,36 @@ export class GeneratedStarSystemSheet {
       pageArea = pageArea.bottomAfter(13);
 
       if (pageArea) {
-        let paragraph = new Paragraph(pageArea.page, pageArea.column, this.fonts);
-        paragraph.append(i18next.t('StarSystem.star.spectralClass') + ": ", new FontOptions(9, FontType.Bold), tealColour2e);
-        paragraph.append(starSystem.companionStar.description, new FontOptions(9));
+        let paragraph = new Paragraph(
+          pageArea.page,
+          pageArea.column,
+          this.fonts,
+        );
+        paragraph.append(
+          i18next.t('StarSystem.star.spectralClass') + ': ',
+          new FontOptions(9, FontType.Bold),
+          tealColour2e,
+        );
+        paragraph.append(
+          starSystem.companionStar.description,
+          new FontOptions(9),
+        );
         paragraph.write();
         pageArea = paragraph.nextArea(pageArea.page);
 
         paragraph = paragraph.nextParagraph(0.2);
         if (paragraph) {
-          paragraph.append(i18next.t('StarSystem.star.companionType') + ": ", new FontOptions(9, FontType.Bold), tealColour2e);
-          paragraph.append(starSystem.companionType === CompanionType.Close ? 'Close' : 'Distant', new FontOptions(9));
+          paragraph.append(
+            i18next.t('StarSystem.star.companionType') + ': ',
+            new FontOptions(9, FontType.Bold),
+            tealColour2e,
+          );
+          paragraph.append(
+            starSystem.companionType === CompanionType.Close
+              ? 'Close'
+              : 'Distant',
+            new FontOptions(9),
+          );
           paragraph.write();
           pageArea = paragraph.nextArea(pageArea.page);
 
@@ -238,14 +287,24 @@ export class GeneratedStarSystemSheet {
         }
 
         if (paragraph) {
-          paragraph.append(i18next.t('StarSystem.star.mass') + ": ", new FontOptions(9, FontType.Bold), tealColour2e);
-          paragraph.append(i18next.t('StarSystem.star.massInSols', {
-            "mass": "" + starSystem.companionStar.mass.toFixed(2)
-          }), new FontOptions(9));
+          paragraph.append(
+            i18next.t('StarSystem.star.mass') + ': ',
+            new FontOptions(9, FontType.Bold),
+            tealColour2e,
+          );
+          paragraph.append(
+            i18next.t('StarSystem.star.massInSols', {
+              mass: '' + starSystem.companionStar.mass.toFixed(2),
+            }),
+            new FontOptions(9),
+          );
 
-          paragraph.append(" (" + starSystem.companionStar.massInKgs.toFixed(4) + " x 10", new FontOptions(9))
-          paragraph.append("30", new FontOptions(6, FontType.Standard, true))
-          paragraph.append("kg)", new FontOptions(9))
+          paragraph.append(
+            ' (' + starSystem.companionStar.massInKgs.toFixed(4) + ' x 10',
+            new FontOptions(9),
+          );
+          paragraph.append('30', new FontOptions(6, FontType.Standard, true));
+          paragraph.append('kg)', new FontOptions(9));
           paragraph.write();
           pageArea = paragraph.nextArea(pageArea.page);
 
@@ -253,8 +312,15 @@ export class GeneratedStarSystemSheet {
         }
 
         if (paragraph) {
-          paragraph.append(i18next.t('StarSystem.star.luminosity') + ": ", new FontOptions(9, FontType.Bold), tealColour2e);
-          paragraph.append(starSystem.companionStar.luminosityValue.toFixed(4), new FontOptions(9));
+          paragraph.append(
+            i18next.t('StarSystem.star.luminosity') + ': ',
+            new FontOptions(9, FontType.Bold),
+            tealColour2e,
+          );
+          paragraph.append(
+            starSystem.companionStar.luminosityValue.toFixed(4),
+            new FontOptions(9),
+          );
           paragraph.write();
           pageArea = paragraph.nextArea(pageArea.page);
         }

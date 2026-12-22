@@ -1,4 +1,4 @@
-import { PDFFont, PDFPage } from '@cantoo/pdf-lib';
+import { type PDFFont, type PDFPage } from '@cantoo/pdf-lib';
 import { SimpleColor } from '../common/colour';
 import { Column } from './column';
 import { determineIdealFontWidth } from './fontWidthDeterminer';
@@ -13,7 +13,6 @@ export const landscapeSheetTopTab2e = (
   column: Column = defaultHeadingColumn,
 ) => {
   if (title?.length) {
-
     let text = title.toLocaleUpperCase();
     const originalText = text;
 
