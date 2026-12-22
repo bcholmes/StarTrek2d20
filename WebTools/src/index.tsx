@@ -1,5 +1,10 @@
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter as Router, Route, Routes } from 'react-router';
+import {
+  BrowserRouter as Router,
+  Route,
+  Routes,
+  useLocation,
+} from 'react-router';
 import { CharacterCreationApp } from './app';
 import { Provider } from 'react-redux';
 import { store } from './state/store';
@@ -165,70 +170,79 @@ const StationTalentsPage = React.lazy(() =>
   ).then((m) => ({ default: m.StationTalentsPage })),
 );
 
+// React Router navigations use startTransition, which hides Suspense fallbacks
+// unless the boundary remounts — keying on pathname forces that remount.
+const AppRoutes = () => {
+  const location = useLocation();
+  return (
+    <Suspense key={location.pathname} fallback={<LoadingPage />}>
+      <Routes>
+        <Route path="/modify/main" element={<ModifyCharacterPage />} />
+        <Route path="/modify/starship" element={<ModifyStarshipPage />} />
+        <Route
+          path="/modify/starship/pod"
+          element={<SwapMissionPodPage />}
+        />
+        <Route
+          path="/modify/supporting"
+          element={<ModifySupportCharacterPage />}
+        />
+        <Route path="/talents" element={<TalentsOverviewMainPage />} />
+        <Route path="/view" element={<ViewSheetPage />} />
+        <Route path="/credits" element={<CreditsPage />} />
+        <Route path="/npc" element={<NpcBuilderPage />} />
+        <Route path="/npc/species" element={<NpcSpeciesSelectionPage />} />
+        <Route
+          path="/npc/species/details"
+          element={<NpcSpeciesDetailsPage />}
+        />
+        <Route path="/npc/stats" element={<NpcStatsPage />} />
+        <Route path="/npc/specialrules" element={<NpcSpecialRulesPage />} />
+        <Route path="/npc/final" element={<NpcFinalPage />} />
+        <Route
+          path="/tools/sector/generator"
+          element={<SystemGenerationPage />}
+        />
+        <Route
+          path="/tools/sector/details"
+          element={<SectorDetailsPage />}
+        />
+        <Route
+          path="/tools/sector/starSystem"
+          element={<StarSystemDetailsPage />}
+        />
+        <Route path="/starship/generate" element={<RandomStarshipPage />} />
+        <Route path="/station" element={<StationIndexPage />} />
+        <Route path="/station/frame" element={<StationSpaceframePage />} />
+        <Route
+          path="/station/profile"
+          element={<StationMissionProfileSelectionPage />}
+        />
+        <Route path="/station/weapons" element={<StationWeaponsPage />} />
+        <Route path="/station/talents" element={<StationTalentsPage />} />
+        <Route path="/station/final" element={<StationFinalPage />} />
+        <Route path="/random/creature" element={<RandomCreaturePage />} />
+        <Route path="/tactical" element={<TacticalAssetsPage />} />
+        <Route path="/tools" element={<OtherToolsPage />} />
+        <Route path="/tools/safety" element={<SafetyChecklistPage />} />
+        <Route path="/token" element={<TokenCreationPage />} />
+        <Route path="/tools/table" element={<TableListPage />} />
+        <Route path="/tools/table/view" element={<ViewTablePage />} />
+        <Route path="/tools/table/edit" element={<EditTablePage />} />
+        <Route path="/tools/table/import" element={<ImportTablePage />} />
+        <Route path="/tools/gmtracker" element={<GMTrackerPage />} />
+        <Route path="*" element={<CharacterCreationApp />} />
+      </Routes>
+    </Suspense>
+  );
+};
+
 const root = createRoot(document.getElementById('mainBody'));
 root.render(
   <HelmetProvider>
     <Provider store={store}>
       <Router>
-        <Suspense fallback={<LoadingPage />}>
-          <Routes>
-            <Route path="/modify/main" element={<ModifyCharacterPage />} />
-            <Route path="/modify/starship" element={<ModifyStarshipPage />} />
-            <Route
-              path="/modify/starship/pod"
-              element={<SwapMissionPodPage />}
-            />
-            <Route
-              path="/modify/supporting"
-              element={<ModifySupportCharacterPage />}
-            />
-            <Route path="/talents" element={<TalentsOverviewMainPage />} />
-            <Route path="/view" element={<ViewSheetPage />} />
-            <Route path="/credits" element={<CreditsPage />} />
-            <Route path="/npc" element={<NpcBuilderPage />} />
-            <Route path="/npc/species" element={<NpcSpeciesSelectionPage />} />
-            <Route
-              path="/npc/species/details"
-              element={<NpcSpeciesDetailsPage />}
-            />
-            <Route path="/npc/stats" element={<NpcStatsPage />} />
-            <Route path="/npc/specialrules" element={<NpcSpecialRulesPage />} />
-            <Route path="/npc/final" element={<NpcFinalPage />} />
-            <Route
-              path="/tools/sector/generator"
-              element={<SystemGenerationPage />}
-            />
-            <Route
-              path="/tools/sector/details"
-              element={<SectorDetailsPage />}
-            />
-            <Route
-              path="/tools/sector/starSystem"
-              element={<StarSystemDetailsPage />}
-            />
-            <Route path="/starship/generate" element={<RandomStarshipPage />} />
-            <Route path="/station" element={<StationIndexPage />} />
-            <Route path="/station/frame" element={<StationSpaceframePage />} />
-            <Route
-              path="/station/profile"
-              element={<StationMissionProfileSelectionPage />}
-            />
-            <Route path="/station/weapons" element={<StationWeaponsPage />} />
-            <Route path="/station/talents" element={<StationTalentsPage />} />
-            <Route path="/station/final" element={<StationFinalPage />} />
-            <Route path="/random/creature" element={<RandomCreaturePage />} />
-            <Route path="/tactical" element={<TacticalAssetsPage />} />
-            <Route path="/tools" element={<OtherToolsPage />} />
-            <Route path="/tools/safety" element={<SafetyChecklistPage />} />
-            <Route path="/token" element={<TokenCreationPage />} />
-            <Route path="/tools/table" element={<TableListPage />} />
-            <Route path="/tools/table/view" element={<ViewTablePage />} />
-            <Route path="/tools/table/edit" element={<EditTablePage />} />
-            <Route path="/tools/table/import" element={<ImportTablePage />} />
-            <Route path="/tools/gmtracker" element={<GMTrackerPage />} />
-            <Route path="*" element={<CharacterCreationApp />} />
-          </Routes>
-        </Suspense>
+        <AppRoutes />
       </Router>
       <Toaster position="top-center" reverseOrder={false} />
     </Provider>
