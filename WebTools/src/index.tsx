@@ -179,10 +179,7 @@ const AppRoutes = () => {
       <Routes>
         <Route path="/modify/main" element={<ModifyCharacterPage />} />
         <Route path="/modify/starship" element={<ModifyStarshipPage />} />
-        <Route
-          path="/modify/starship/pod"
-          element={<SwapMissionPodPage />}
-        />
+        <Route path="/modify/starship/pod" element={<SwapMissionPodPage />} />
         <Route
           path="/modify/supporting"
           element={<ModifySupportCharacterPage />}
@@ -203,10 +200,7 @@ const AppRoutes = () => {
           path="/tools/sector/generator"
           element={<SystemGenerationPage />}
         />
-        <Route
-          path="/tools/sector/details"
-          element={<SectorDetailsPage />}
-        />
+        <Route path="/tools/sector/details" element={<SectorDetailsPage />} />
         <Route
           path="/tools/sector/starSystem"
           element={<StarSystemDetailsPage />}
