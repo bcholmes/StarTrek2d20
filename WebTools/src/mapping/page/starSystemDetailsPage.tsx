@@ -59,11 +59,11 @@ const StarSystemDetailsPageBase: React.FC<IStarSystemDetailsPageProperties> = ({
 
   const exportPdf = () => {
     setLoadingExport(true);
-    import(/* webpackChunkName: 'export' */ '../export/pdfExporter').then(
-      async ({ PdfExporter }) => {
+    import(/* webpackChunkName: 'export' */ '../../exportpdf/generatedStarSystemSheet').then(
+      async ({ GeneratedStarSystemSheet }) => {
         setLoadingExport(false);
 
-        const pdfDoc = await new PdfExporter().createStarSystemPdf(starSystem);
+        const pdfDoc = await new GeneratedStarSystemSheet().generatePdf(starSystem);
 
         const pdfBytes = await pdfDoc.save();
         download(

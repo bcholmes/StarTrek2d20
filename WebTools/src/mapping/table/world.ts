@@ -493,7 +493,7 @@ export class World {
     );
   }
 
-  get attributeList() {
+  get attributeList(): WorldAttribute[] {
     const result = [];
     if (this.orbitLabel != null) {
       result.push(

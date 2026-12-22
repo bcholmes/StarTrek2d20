@@ -1221,10 +1221,13 @@
     "CareerEvent.common.77.description": "Richard Daystrom wraz z zespołem wynalazł komputery duotroniczne w 2243r., umożliwiając szybki rozwój nauk informatycznych. Dostał za to nagrody Nobla i Zee-Magnees. Ten przełom wdrożono w projektach okrętów kosmicznych w ciągu kolejnych lat. Federacyjne okręty klasy Constitution były jednymi z pierwszych, które posiadały duotroniczne rdzenie komputera pokładowego. To rozwiązanie nie było ograniczone tylko do Federacji, pomimo wysiłków Gwiezdnej Floty, Klingoni i Romulanie szybko zdobyli tę technologię - czy to drogą szpiegostwa czy pozyskując ją z wraków okrętów, i włączyli ją do najnowszych generacji własnych okrętów, takich jak np. klingoński krążownik D7.",
 
     "CareerEvent.common.78.name": "Atak logicznych ekstremistów",
+    "CareerEvent.common.78.description": "Nawet przed wolkańską reformacją z 2155r. obecność nie-Wolkan, a zwłaszcza ludzi, na planecie Wolkan i ich wpływy na wolkańską kulturę budziły szerokie kontrowersje społeczne. Resentymenty rosły przez dekady i dla wielu jedyną logiczną konkluzją było przekucie go w akty przemocy motywowane politycznie. Kulminacja ataków terrortystycznych nastąpiła latach 30. i 50. XXIII wieku, w serii zamachów wymierzonych w niewolkańskie cele oraz w polityków takich jak ambasador Sarek. Ten ruch osłabł na znaczeniu później, ale grupy izolacjonistów przetrwały w wolkańskiej kulturze jeszcze przez długi czas.",
 
     "CareerEvent.common.79.name": "Masakra na Tarsus IV",
+    "CareerEvent.common.79.description": "W roku 2246 inwazyjny gatunek grzyba zdewastował zapasy pożywienia na kolonii Tarsus IV, sprowadzając na tamtejszą populację groźbę głodu. Gubernator kolonii Adrian Kodos ogłosił stan wojenny i w swoich eugenicznych zapędach doprowadził do śmierci połowę społeczności, aby wystarczyło pożywienia dla ocalałych. Niedługo później przybył statek z dodatkowym zaopatrzeniem, ale było już zbyt późno, aby ocalić tych, których zabił Kodos. Kodos sfingował własną śmierć i zbiegł zanim władze Zjednoczonej Ziemii zdołały doprowadzić go do wymiaru sprawiedliwości.",
 
     "CareerEvent.common.80.name": "Konflikt z Gornami",
+    "CareerEvent.common.80.description": "Chociaż Zjednoczona Federacja Planet i Hegemonia Gornów miały ze sobą znikome kontakty formalne, to w połowie XXIII wieku doszło do znaczącej eskalacji w starciach pomiędzy tymi dwiema cywilizacjami, prowadzącymi do wielu poważnych nieporozumień. Wiele z pierwszych spotkań miało miejsce na ludzkich statkach kolonijnych w pobliżu granicy z terytorium Gornów, chociaż niewielu z ludzi pozostało przy życiu później. Gdy Federacja w latach 60. XXIII wieku zaczęła stawiać opór, a Gornowie zwiększyli nacisk ze swojej strony, doszło do znaczących strat na całym obszarze granicznym.",
 
     "CareerEvent.common.81.name": "Wojna federacyjno-klingońska",
 
@@ -1363,6 +1366,7 @@
     "Environment.common.earth23rd.description": "**Ziemia** jest ojczystą planetą dla **Ludzi** (a także niewielkiej populacji **Lantanitów** żyjących w ukryciu), a także stolicą Zjednoczonej Federacji Planet. Jest to trzecia planeta Układu Słonecznego i panuje na niej klimat umiarkowany. W erze gwałtownych wojen Ziemia znajdowała się na skraju ekologicznej katastrofy, natomiast po pierwszym kontakcie z Wolkanami doszło do wielkiej odbudowy.\n\nOd tego czasu Ziemia stała się niemal rajem, uwolniona od społecznych i ekologicznych wyzwań przeszłości. Na Ziemi stacjonuje także Dowództwo Gwiezdnej Floty (San Francisco) jak i urząd Prezydenta Federacji oraz siedziba Rady Federacji. Z powodu politycznej wagi, na planecie znajdują się liczne ambasady oraz istotna nie-ludzka społeczność.",
 
     "Environment.common.qonos23rd.name": "Qo'noS",
+    "Environment.common.qonos23rd.description": "**Qo'noS** określana jest też jako Kronos w federacyjnym standardowym to planeta ojczysta i serce Imperium Klingońskiego. Znana z licznych jaskiń i wulkanów, a aktywność wulkaniczna wytworzyła tam efekt cieplarniany, tworząc gęstą i gorącą atmosferę z tendencją do silnych burz.\n\nPlaneta, i otaczający ją system gwiezdny, posiada rozbudowaną infrastrukturę wspierającą loty kosmiczne i konstrukcję okrętów, ponieważ Klingoni dysponują technologią warp już od ponad tysiąclecia. Pomimo agresywnego i bojowego charakteru Imperium Klingońskiego, na Qo'noS znajdzie się kilka regionów, w których nie-Klingoni są mile widziani (nawet w XXIII wieku). Jednym z przykładów jest znacząca kolonia handlowa Orionitów i \"ambasada\", często odwiedzana przez nieklingońskich gości.",
 
     "Environment.common.risa23rd.name": "Risa",
 
@@ -1391,6 +1395,7 @@
     "Environment.klingon.starshipOrStarbase.description": "Dorastasz w kosmosie, podróżując na statku kosmicznym lub żyjąc na stacji. Raczej nie był to okręt wojenny, ale frachtowiec, okręt transportowy czy inny rodzaj jednostki cywilnej tradycyjnie zamieszkiwanej przez załogi pokoleniowe. Osoby dorastające w kosmosie już jako dzieci nabywają odpowiedniej wiedzy związanej z podróżami i często jako dorośli kontynuują ten kierunek.",
 
     "Environment.klingon.anotherSpeciesWorld.name": "Świat innego gatunku",
+    "Environment.klingon.anotherSpeciesWorld.description": "Dorastasz pomiędzy nie-Klingonami. Być może zamieszkujesz klingońską enklawę nadzorującą podbitą planetę lub należysz do społeczności wygnańców, a może zostałeś osierocony po bitwie czy katastrofie i przyjęty przez obcych. Możliwe, że dorastasz w Imperium albo poza nim. Jakakolwiek nie byłaby sytuacja, wybierasz służbę dla Imperium i chcesz udowodnić, że jesteś tak klingoński jak każdy urodzony na Qo'noS, nawet jeśli Twoje spojrzenie na klingońską kulturę i tradycje może być nieco odmienne.",
 
     "Environment.alternate.utopianParadise.name": "Utopijny raj",
 

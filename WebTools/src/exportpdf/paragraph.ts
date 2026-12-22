@@ -66,7 +66,8 @@ export class Line {
         block.fontSize === lastBlock.fontSize &&
         block.colour?.asHex() === lastBlock.colour?.asHex() &&
         block.descender === lastBlock.descender &&
-        block.underlined === lastBlock.underlined
+        block.underlined === lastBlock.underlined &&
+        block.superscript === lastBlock.superscript
       ) {
         const newBlock = TextBlock.create(
           lastBlock.text + block.text,
@@ -122,7 +123,12 @@ export class Line {
   writeTextBlocks(color: SimpleColor, offset: number = 0) {
     let x = this.bottom().x + offset;
     this.blocks.forEach((textBlock) => {
-      textBlock.writeToPage(x, this.bottom().y, this.page, color);
+      textBlock.writeToPage(x,
+        textBlock.superscript
+          ? this.bottom().y + (this.height() - textBlock.height)
+          : this.bottom().y,
+          this.page,
+          color);
       x += textBlock.width;
     });
   }
@@ -436,6 +442,7 @@ export class Paragraph {
               false,
               colour,
               underline,
+              options?.superscript ?? false,
             );
 
             if (block.width < line.availableWidth()) {
@@ -452,6 +459,7 @@ export class Paragraph {
                     false,
                     colour,
                     underline,
+                    options?.superscript ?? false,
                   ),
                 );
               } else {

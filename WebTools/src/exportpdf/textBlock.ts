@@ -12,6 +12,7 @@ export class TextBlock {
   colour?: SimpleColor;
   descender: number;
   underlined: boolean = false;
+  superscript: boolean = false;
 
   static create(
     text: string,
@@ -19,6 +20,7 @@ export class TextBlock {
     descender: boolean | number = false,
     colour?: SimpleColor,
     underlined: boolean = false,
+    superscript: boolean = false,
   ) {
     let weight = 0.5;
     if (typeof descender === 'boolean') {
@@ -42,6 +44,7 @@ export class TextBlock {
     textBlock.colour = colour;
     textBlock.descender = weight;
     textBlock.underlined = underlined;
+    textBlock.superscript = superscript;
     return textBlock;
   }
 

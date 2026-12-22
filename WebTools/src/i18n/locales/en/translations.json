@@ -3507,6 +3507,13 @@
     "StarSystem.common.system": "System",
     "StarSystem.common.companionStar": "Companion Star",
 
+    "StarSystem.star.companionType": "Companion Type",
+    "StarSystem.star.luminosity": "Luminosity",
+    "StarSystem.star.luminosityInSols": "{{luminosity}} Sols",
+    "StarSystem.star.mass": "Mass",
+    "StarSystem.star.massInSols": "{{mass}} Sols",
+    "StarSystem.star.spectralClass": "Spectral Class",
+
     "StationFrame.internationalSpaceStation": "International Space Station",
     "StationFrame.unitedEarthStarfleetConstructionSlip": "United Earth / Starfleet Construction Slip",
     "StationFrame.kClassBorderOutpost": "K-Class Border Outpost",

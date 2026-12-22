@@ -14,6 +14,12 @@ export const fontLoader2e = async (
 
   if (formFont != null) {
     fonts.addFont(FontType.Standard, formFont);
+  } else if (fonts.fontByType(FontType.Standard) == null) {
+    const standardFontBytes = await fetch(
+      '/static/font/OpenSansCondensed-Light.ttf',
+    ).then((res) => res.arrayBuffer());
+    const standardFont = await pdf.embedFont(standardFontBytes);
+    fonts.addFont(FontType.Standard, standardFont);
   }
 
   const boldFontBytes = await fetch(
