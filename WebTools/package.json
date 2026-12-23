@@ -117,6 +117,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "jest --forceExit",
+    "test:coverage": "jest --coverage --forceExit",
     "test:updateSnapshot": "jest --updateSnapshot",
     "lint": "eslint src tests",
     "typecheck": "tsc --noEmit",
