@@ -288,14 +288,27 @@ export const ReputationRollView: React.FC<IReputationRollViewProperties> = ({
         complication: d.complication ? t('ReputationRoll.complication') : '',
       })}
     >
-      <span className="reputation-die-value">{d.value}</span>
-      <span className="reputation-die-note">
-        {d.complication
-          ? t('ReputationRoll.complication.short')
-          : d.successes
-            ? '+' + d.successes
-            : '—'}
-      </span>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <polygon className="reputation-die-facets" points="50,15 86,75 14,75" />
+        <path
+          className="reputation-die-facets"
+          d="M50,15 L50,3 M50,15 L7,27 M50,15 L93,27 M86,75 L93,27 M86,75 L93,73 M86,75 L50,97 M14,75 L7,27 M14,75 L7,73 M14,75 L50,97"
+        />
+        <polygon
+          className="reputation-die-outline"
+          points="50,3 93,27 93,73 50,97 7,73 7,27"
+        />
+        <text className="reputation-die-value" x="50" y="60">
+          {d.value}
+        </text>
+        <text className="reputation-die-note" x="50" y="71">
+          {d.complication
+            ? t('ReputationRoll.complication.short')
+            : d.successes
+              ? '+' + d.successes
+              : '—'}
+        </text>
+      </svg>
     </div>
   );
 
