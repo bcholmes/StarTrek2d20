@@ -717,13 +717,33 @@ img.social-media {
     }
 }
 
-.reputation-die-input {
-    width: 4rem;
-    color: var(--bs-body-color);
-    background-color: var(--bs-body-bg);
-    border: 2px solid currentColor;
-    border-radius: 0.3rem;
-    text-align: center;
+// Typed-in dice: a d20 outline with the number entered on its central face.
+.reputation-die.reputation-die-entry {
+    position: relative;
+    opacity: 1;
+
+    input {
+        position: absolute;
+        left: 28%;
+        top: 40%;
+        width: 44%;
+        max-width: none;
+        height: 30%;
+        padding: 0;
+        border: none;
+        border-radius: 0;
+        background-color: transparent;
+        color: white !important;
+        font-size: 1.4rem;
+        line-height: 1;
+        text-align: center;
+        outline: none;
+    }
+
+    &:focus-within .reputation-die-outline {
+        stroke: $lcars-orange;
+        stroke-width: 5;
+    }
 }
 
 .reputation-option {

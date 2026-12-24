@@ -288,16 +288,7 @@ export const ReputationRollView: React.FC<IReputationRollViewProperties> = ({
         complication: d.complication ? t('ReputationRoll.complication') : '',
       })}
     >
-      <svg viewBox="0 0 100 100" aria-hidden="true">
-        <polygon className="reputation-die-facets" points="50,15 86,75 14,75" />
-        <path
-          className="reputation-die-facets"
-          d="M50,15 L50,3 M50,15 L7,27 M50,15 L93,27 M86,75 L93,27 M86,75 L93,73 M86,75 L50,97 M14,75 L7,27 M14,75 L7,73 M14,75 L50,97"
-        />
-        <polygon
-          className="reputation-die-outline"
-          points="50,3 93,27 93,73 50,97 7,73 7,27"
-        />
+      <D20Shape>
         <text className="reputation-die-value" x="50" y="60">
           {d.value}
         </text>
@@ -308,7 +299,7 @@ export const ReputationRollView: React.FC<IReputationRollViewProperties> = ({
               ? '+' + d.successes
               : '—'}
         </text>
-      </svg>
+      </D20Shape>
     </div>
   );
 
@@ -366,20 +357,28 @@ export const ReputationRollView: React.FC<IReputationRollViewProperties> = ({
               <p>{t('ReputationRoll.enterDice')}</p>
               <div className="d-flex flex-wrap gap-2">
                 {manualDice.map((v, i) => (
-                  <input
+                  <div
                     key={'manual-' + i}
-                    className="reputation-die-input"
-                    type="number"
-                    min={1}
-                    max={20}
-                    aria-label={t('ReputationRoll.dieLabel', { number: i + 1 })}
-                    value={v}
-                    onChange={(e) => {
-                      const next = [...manualDice];
-                      next[i] = e.target.value;
-                      setManualDice(next);
-                    }}
-                  />
+                    className="reputation-die reputation-die-entry"
+                  >
+                    <D20Shape />
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      maxLength={2}
+                      autoComplete="off"
+                      aria-label={t('ReputationRoll.dieLabel', {
+                        number: i + 1,
+                      })}
+                      value={v}
+                      onChange={(e) => {
+                        const next = [...manualDice];
+                        next[i] = e.target.value.replace(/[^0-9]/g, '');
+                        setManualDice(next);
+                      }}
+                    />
+                  </div>
                 ))}
               </div>
               <Button size="sm" className="mt-3" onClick={applyManualDice}>
@@ -579,6 +578,23 @@ export const ReputationRollView: React.FC<IReputationRollViewProperties> = ({
       return renderQuestions();
   }
 };
+
+// A d20 drawn as a hexagon with its central face, used for rolled dice and
+// for the boxes where players type in their own rolls.
+const D20Shape: React.FC<{ children?: React.ReactNode }> = ({ children }) => (
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    <polygon className="reputation-die-facets" points="50,15 86,75 14,75" />
+    <path
+      className="reputation-die-facets"
+      d="M50,15 L50,3 M50,15 L7,27 M50,15 L93,27 M86,75 L93,27 M86,75 L93,73 M86,75 L50,97 M14,75 L7,27 M14,75 L7,73 M14,75 L50,97"
+    />
+    <polygon
+      className="reputation-die-outline"
+      points="50,3 93,27 93,73 50,97 7,73 7,27"
+    />
+    {children}
+  </svg>
+);
 
 // --- Option pickers ------------------------------------------------------
 
