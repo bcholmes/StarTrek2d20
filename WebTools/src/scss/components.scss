@@ -737,3 +737,97 @@ img.social-media {
     font-size: 1.1rem;
     font-weight: bold;
 }
+
+.reputation-tally {
+    position: sticky;
+    top: 1rem;
+    z-index: 5;
+    color: white;
+    background-color: black;
+    border: 2px solid $lcars-orange;
+    border-radius: 1rem;
+    padding: 0.75rem 1rem;
+
+    .reputation-tally-title {
+        font-family: var(--lcars-header-font);
+        font-size: large;
+        text-transform: uppercase;
+        color: $lcars-orange;
+    }
+
+    .reputation-tally-line {
+        margin-top: 0.5rem;
+    }
+
+    .reputation-tally-left {
+        font-size: 1.4rem;
+        font-weight: bold;
+    }
+
+    .reputation-tally-detail {
+        font-size: 0.85rem;
+        opacity: 0.8;
+    }
+
+    .reputation-tally-pips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+        margin: 0.25rem 0;
+    }
+
+    .reputation-pip {
+        width: 0.9rem;
+        height: 0.9rem;
+        border-radius: 0.2rem;
+        border: 2px solid $lcars-orange;
+        background-color: $lcars-orange;
+
+        &.reprimand {
+            border-color: #cc3333;
+            background-color: #cc3333;
+        }
+
+        &.spent {
+            background-color: transparent;
+            opacity: 0.4;
+        }
+    }
+
+    .reputation-tally-list {
+        list-style: none;
+        padding: 0;
+        margin: 0.25rem 0 0 0;
+        font-size: 0.8rem;
+
+        .reputation-tally-remove {
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+
+        li {
+            display: flex;
+            font-size: 0.85rem;
+            justify-content: space-between;
+            align-items: baseline;
+            padding: 0.2rem 0;
+            border-bottom: 1px solid rgba(128, 128, 128, 0.4);
+
+            span {
+                flex: 1;
+            }
+        }
+    }
+
+    .reputation-tally-empty {
+        font-size: 0.8rem;
+        opacity: 0.7;
+        margin: 0.25rem 0 0 0;
+    }
+}
+
+// The modify carousel hides overflow, which stops sticky positioning;
+// clip still hides it but lets the points panel follow the page.
+.carousel-inner:has(.reputation-tally) {
+    overflow: clip;
+}

@@ -6596,5 +6596,13 @@
     "ReputationRoll.error.notEnoughAcclaim": "There isn't enough Acclaim left for that.",
     "ReputationRoll.error.notEnoughReprimands": "There aren't enough Reprimands left for that.",
     "ReputationRoll.error.mustSpendReprimand": "You were reprimanded, so you must choose at least one Reprimand option.",
-    "ReputationRoll.error.awardDetail": "This award names the focus or peace mission it was earned for. Please enter it."
+    "ReputationRoll.error.awardDetail": "This award names the focus or peace mission it was earned for. Please enter it.",
+    "ReputationRoll.tally.title": "Points",
+    "ReputationRoll.tally.acclaim": "Acclaim",
+    "ReputationRoll.tally.reprimands": "Reprimands",
+    "ReputationRoll.tally.left_one": "1 left",
+    "ReputationRoll.tally.left_other": "{{count}} left",
+    "ReputationRoll.tally.spent": "{{spent}} of {{total}} used",
+    "ReputationRoll.tally.chosen": "Chosen",
+    "ReputationRoll.tally.none": "Nothing chosen yet."
 }

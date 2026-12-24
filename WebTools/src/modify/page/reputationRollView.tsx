@@ -424,33 +424,94 @@ export const ReputationRollView: React.FC<IReputationRollViewProperties> = ({
 
   const renderSpendList = () =>
     spends.length ? (
-      <table className="selection-list mt-3">
-        <tbody>
-          {spends.map((s, i) => (
-            <tr key={'spend-' + i}>
-              <td className="selection-header-small">
-                {describeReputationSpend(s, t)}
-              </td>
-              <td className="text-end">
-                <Button
-                  size="sm"
-                  variant="link"
-                  className="p-0 ms-2"
-                  onClick={() => setSpends(spends.filter((_, j) => j !== i))}
-                >
-                  {t('ReputationRoll.remove')}
-                </Button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    ) : undefined;
+      <ul className="reputation-tally-list">
+        {spends.map((s, i) => (
+          <li key={'spend-' + i}>
+            <span>{describeReputationSpend(s, t)}</span>
+            <Button
+              size="sm"
+              variant="link"
+              className="p-0 ms-2 reputation-tally-remove"
+              onClick={() => setSpends(spends.filter((_, j) => j !== i))}
+            >
+              {t('ReputationRoll.remove')}
+            </Button>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p className="reputation-tally-empty">{t('ReputationRoll.tally.none')}</p>
+    );
+
+  const renderPips = (total: number, left: number, kind: string) => (
+    <div className="reputation-tally-pips" aria-hidden="true">
+      {Array.from({ length: total }, (_, i) => (
+        <span
+          key={kind + '-pip-' + i}
+          className={
+            'reputation-pip ' + kind + (i < total - left ? ' spent' : '')
+          }
+        />
+      ))}
+    </div>
+  );
+
+  const renderTallyLine = (
+    labelKey: string,
+    total: number,
+    left: number,
+    kind: string,
+  ) => (
+    <div className="reputation-tally-line" aria-live="polite">
+      <div className="d-flex justify-content-between align-items-baseline">
+        <span>{t(labelKey)}</span>
+        <span className="reputation-tally-left">
+          {t('ReputationRoll.tally.left', { count: left })}
+        </span>
+      </div>
+      {renderPips(total, left, kind)}
+      <div className="reputation-tally-detail">
+        {t('ReputationRoll.tally.spent', {
+          spent: total - left,
+          total: total,
+        })}
+      </div>
+    </div>
+  );
+
+  const renderTally = () => (
+    <div className="reputation-tally">
+      <div className="reputation-tally-title">
+        {t('ReputationRoll.tally.title')}
+      </div>
+      {acclaimAvailable > 0
+        ? renderTallyLine(
+            'ReputationRoll.tally.acclaim',
+            acclaimAvailable,
+            acclaimLeft,
+            'acclaim',
+          )
+        : undefined}
+      {reprimandsAvailable > 0
+        ? renderTallyLine(
+            'ReputationRoll.tally.reprimands',
+            reprimandsAvailable,
+            reprimandsLeft,
+            'reprimand',
+          )
+        : undefined}
+      <div className="reputation-tally-title mt-3">
+        {t('ReputationRoll.tally.chosen')}
+      </div>
+      {renderSpendList()}
+    </div>
+  );
 
   const renderSpend = () => (
     <>
       <div className="row">
-        <div className="col-12 col-lg-8 mt-4">
+        <div className="col-12 col-lg-4 order-lg-2 mt-4">{renderTally()}</div>
+        <div className="col-12 col-lg-8 order-lg-1 mt-4">
           {acclaimAvailable > 0 ? (
             <>
               <Header level={2}>
@@ -467,7 +528,6 @@ export const ReputationRollView: React.FC<IReputationRollViewProperties> = ({
                 spends={spends}
                 onAdd={addSpend}
               />
-              {renderSpendList()}
             </>
           ) : undefined}
 
@@ -488,7 +548,6 @@ export const ReputationRollView: React.FC<IReputationRollViewProperties> = ({
                 hasSpend={(o) => hasSpend('reprimand', o)}
                 onAdd={addSpend}
               />
-              {acclaimAvailable > 0 ? undefined : renderSpendList()}
             </>
           ) : undefined}
 
