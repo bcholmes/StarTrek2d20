@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import Button from 'react-bootstrap/Button';
 import { Header } from '../components/header';
+import { AwardsBlockView, ReputationHistoryView } from './reputationBlockView';
 import { CharacterSerializer } from '../common/characterSerializer';
 import { useTranslation } from 'react-i18next';
 import { getNameAndShortRankOf } from '../helpers/ranks';
@@ -370,6 +371,7 @@ export const MainCharacterView: React.FC<ICharacterViewProperties> = ({
 
           <SpeciesAbilityBlockView character={character} />
           <TalentsBlockView construct={character} />
+          <AwardsBlockView character={character} />
         </div>
 
         <div className="col-xl-6">
@@ -399,6 +401,8 @@ export const MainCharacterView: React.FC<ICharacterViewProperties> = ({
           </div>
         </div>
       </div>
+
+      <ReputationHistoryView character={character} />
 
       {character.logEntries?.length ? (
         <div className="row align-items-stretch">

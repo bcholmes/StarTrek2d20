@@ -30,6 +30,7 @@ import { LogEntrySelectionView } from './logEntrySelectionView';
 import { CharacterAdvancementStep } from '../../common/character';
 import { GeneralEditView } from './generalEditView';
 import { ReputationChangeView } from './reputationChangeView';
+import { ReputationRollView } from './reputationRollView';
 
 enum Step {
   Initial,
@@ -39,6 +40,7 @@ enum Step {
   SelectCallback,
   ModificationDetails,
   ReputationChange,
+  ReputationRoll,
   Finish,
 }
 
@@ -79,6 +81,12 @@ const ModifyMainCharacterPageBase: React.FC<ICharacterProperties> = ({
       );
     }
     if (character.version > 1) {
+      result.push(
+        new DropDownElement(
+          ModificationType.ReputationRoll,
+          t('ModificationType.name.reputationRoll'),
+        ),
+      );
       result.push(
         new DropDownElement(
           ModificationType.Reputation,
@@ -462,6 +470,8 @@ const ModifyMainCharacterPageBase: React.FC<ICharacterProperties> = ({
       return [Step.Initial, Step.GeneralEdit, Step.Finish];
     } else if (modificationType === ModificationType.Reputation) {
       return [Step.Initial, Step.ReputationChange, Step.Finish];
+    } else if (modificationType === ModificationType.ReputationRoll) {
+      return [Step.Initial, Step.ReputationRoll, Step.Finish];
     } else {
       return [];
     }
@@ -484,6 +494,14 @@ const ModifyMainCharacterPageBase: React.FC<ICharacterProperties> = ({
         return createModifcationDataStepView();
       case Step.ReputationChange:
         return createReputationStepView();
+      case Step.ReputationRoll:
+        return (
+          <ReputationRollView
+            onNextStep={nextStep}
+            onPreviousStep={previousStep}
+            character={character}
+          />
+        );
       case Step.Finish:
       default:
         return createFinalView();

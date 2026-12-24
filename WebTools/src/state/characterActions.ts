@@ -1,6 +1,10 @@
 import type { StepContext } from './stepContext';
 import { createAction } from '@reduxjs/toolkit';
-import type { Character, CharacterRank } from '../common/character';
+import type {
+  Character,
+  CharacterRank,
+  ReputationRollStep,
+} from '../common/character';
 import type { CharacterType } from '../common/characterType';
 import type { Age } from '../helpers/age';
 import type { Attribute } from '../helpers/attributes';
@@ -31,6 +35,7 @@ import type {
 
 export const SET_CHARACTER = 'SET_CHARACTER';
 export const MODIFY_CHARACTER_REPUTATION = 'MODIFY_CHARACTER_REPUTATION';
+export const ADD_CHARACTER_REPUTATION_ROLL = 'ADD_CHARACTER_REPUTATION_ROLL';
 export const MODIFY_CHARACTER_RANK = 'MODIFY_CHARACTER_RANK';
 export const SET_CHARACTER_SPECIES = 'SET_CHARACTER_SPECIES';
 export const SET_CHARACTER_FOCUS = 'SET_CHARACTER_FOCUS';
@@ -449,6 +454,11 @@ export const modifyCharacterDiscipline = createAction(
 export const modifyCharacterReputation = createAction(
   MODIFY_CHARACTER_REPUTATION,
   (delta: number) => ({ payload: { delta } }),
+);
+
+export const addCharacterReputationRoll = createAction(
+  ADD_CHARACTER_REPUTATION_ROLL,
+  (roll: ReputationRollStep) => ({ payload: { roll } }),
 );
 
 export const removeCharacterToken = createAction(

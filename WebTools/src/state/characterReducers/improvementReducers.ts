@@ -4,10 +4,13 @@ import {
   ReputationChangeStep,
   CharacterAdvancementStep,
 } from '../../common/character';
+import { ModificationType } from '../../modify/model/modificationType';
+import { AcclaimOption, ReprimandOption } from '../../helpers/reputation';
 import type { SelectedTalent } from '../../common/selectedTalent';
 import { CharacterAdvancementChoice } from '../../modify/model/characterAdvancementChoice';
 import {
   addCharacterLogEntry,
+  addCharacterReputationRoll,
   modifyCharacterAddAdvancement,
   modifyCharacterRank,
   modifyCharacterReputation,
@@ -42,6 +45,33 @@ export const registerImprovementReducers = (
         temp.improvements = [];
       }
       temp.improvements.push(new ReputationChangeStep(action.payload.delta));
+    });
+  });
+  builder.addCase(addCharacterReputationRoll, (state, action) => {
+    return withCharacter(state, action, (temp, action) => {
+      if (temp.improvements == null) {
+        temp.improvements = [];
+      }
+      const roll = action.payload.roll.copy();
+      temp.improvements.push(roll);
+      // Rank changes bought with Acclaim or Reprimands are recorded as normal
+      // promotions and demotions, so rank history and sheets pick them up.
+      roll.spends.forEach((s) => {
+        if (s.rank == null) {
+          return;
+        } else if (
+          s.is('acclaim', AcclaimOption.Promotion) ||
+          s.is('acclaim', AcclaimOption.Elevation)
+        ) {
+          temp.improvements.push(
+            new Promotion(s.rank, ModificationType.Promotion),
+          );
+        } else if (s.is('reprimand', ReprimandOption.Demotion)) {
+          temp.improvements.push(
+            new Promotion(s.rank, ModificationType.Demotion),
+          );
+        }
+      });
     });
   });
   builder.addCase(modifyCharacterAddAdvancement, (state, action) => {

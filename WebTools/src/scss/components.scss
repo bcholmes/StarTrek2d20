@@ -645,3 +645,68 @@ img.social-media {
         outline-offset: 2px;
     }
 }
+
+.reputation-roll-summary {
+    color: white;
+    padding: 0.5rem 0.75rem;
+    border-left: 4px solid $lcars-orange;
+}
+
+.reputation-die {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 2px solid currentColor;
+    border-radius: 0.4rem;
+    color: white;
+    opacity: 0.7;
+
+    &.success,
+    &.double {
+        opacity: 1;
+        border-color: $lcars-orange;
+    }
+
+    &.double {
+        border-width: 4px;
+    }
+
+    &.complication {
+        opacity: 1;
+        border-color: #cc3333;
+        border-style: dashed;
+    }
+
+    .reputation-die-value {
+        font-size: 1.3rem;
+        line-height: 1.1;
+    }
+
+    .reputation-die-note {
+        font-size: 0.8rem;
+    }
+}
+
+.reputation-die-input {
+    width: 4rem;
+    color: var(--bs-body-color);
+    background-color: var(--bs-body-bg);
+    border: 2px solid currentColor;
+    border-radius: 0.3rem;
+    text-align: center;
+}
+
+.reputation-option {
+    color: white;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.4);
+}
+
+.reputation-roll-result {
+    color: white;
+    font-size: 1.1rem;
+    font-weight: bold;
+}
