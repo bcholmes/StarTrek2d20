@@ -657,6 +657,70 @@ const statusItems = (t: (key: string) => string) => [
   ),
 ];
 
+// Promotion and Demotion move one step: the ranks at the nearest level above
+// (or below) the current rank. A few rank lists have two ranks at the same
+// level (for example Klingon Captain and Colonel), so this can return more
+// than one. A demotion stays on the same track (officer or enlisted) when it
+// can.
+const adjacentRanks = (
+  character: ICharacterProperties['character'],
+  direction: 'up' | 'down',
+) => {
+  const current = character.rank?.id;
+  if (current == null) return [];
+  const helper = RanksHelper.instance();
+  let ranks =
+    direction === 'up'
+      ? helper.getPromotionRanks(character)
+      : helper.getDemotionRanks(character);
+  if (direction === 'down') {
+    const sameTrack = ranks.filter(
+      (r) => isEnlistedRank(r.id) === isEnlistedRank(current),
+    );
+    if (sameTrack.length) ranks = sameTrack;
+  }
+  if (!ranks.length) return [];
+  const levels = ranks.map((r) => r.levelValue);
+  const target = direction === 'up' ? Math.min(...levels) : Math.max(...levels);
+  return ranks.filter((r) => r.levelValue === target);
+};
+
+// Shows the step from the current rank to the next one, with a choice only
+// when two ranks share that level.
+const RankStep: React.FC<{
+  character: ICharacterProperties['character'];
+  ranks: { id: number; localizedName: string }[];
+  selected: string | number;
+  cost: string;
+  onChange: (id: string | number) => void;
+}> = ({ character, ranks, selected, cost, onChange }) => {
+  const { t } = useTranslation();
+  const current =
+    (character.rank?.id != null
+      ? RanksHelper.instance().getRank(character.rank.id)?.localizedName
+      : undefined) ?? character.rank?.name;
+  if (ranks.length === 1) {
+    return (
+      <div className="small">
+        {t('ReputationRoll.rankChange', {
+          from: current,
+          to: ranks[0].localizedName,
+          cost: cost,
+        })}
+      </div>
+    );
+  }
+  return (
+    <DropDownSelect
+      items={ranks.map(
+        (r) => new DropDownElement(r.id, `${r.localizedName} (${cost})`),
+      )}
+      defaultValue={selected}
+      onChange={onChange}
+    />
+  );
+};
+
 const OptionRow: React.FC<{
   title: string;
   cost?: string;
@@ -721,6 +785,9 @@ const AcclaimOptions: React.FC<
   const selectedAward = award === '' ? undefined : AwardsHelper.getAward(award);
 
   const rankId = character.rank?.id;
+  const nextRanks = adjacentRanks(character, 'up');
+  const promoteTo =
+    promotionRank !== '' ? promotionRank : (nextRanks[0]?.id ?? '');
   const canPromote = rankId != null;
   const canElevate = rankId != null && isEnlistedRank(rankId);
   const officerRanks = RanksHelper.instance()
@@ -816,12 +883,12 @@ const AcclaimOptions: React.FC<
           cost={cost(fixedAcclaimCost(AcclaimOption.Promotion))}
           description={describe(AcclaimOption.Promotion)}
           disabled={
-            promotionRank === '' ||
+            promoteTo === '' ||
             hasSpend(AcclaimOption.Promotion) ||
             fixedAcclaimCost(AcclaimOption.Promotion) > left
           }
           onAdd={() => {
-            const rank = findRank(character, promotionRank);
+            const rank = findRank(character, promoteTo);
             if (
               rank &&
               onAdd(
@@ -837,13 +904,17 @@ const AcclaimOptions: React.FC<
             }
           }}
         >
-          <DropDownSelect
-            items={rankItems(
-              RanksHelper.instance().getPromotionRanks(character),
-            )}
-            defaultValue={promotionRank}
-            onChange={setPromotionRank}
-          />
+          {nextRanks.length ? (
+            <RankStep
+              character={character}
+              ranks={nextRanks}
+              selected={promoteTo}
+              cost={cost(fixedAcclaimCost(AcclaimOption.Promotion))}
+              onChange={setPromotionRank}
+            />
+          ) : (
+            <div className="small">{t('ReputationRoll.noHigherRank')}</div>
+          )}
         </OptionRow>
       ) : undefined}
 
@@ -998,6 +1069,9 @@ const ReprimandOptions: React.FC<IOptionPickerProperties> = ({
 }) => {
   const { t } = useTranslation();
   const [demotionRank, setDemotionRank] = useState<string | number>('');
+  const lowerRanks = adjacentRanks(character, 'down');
+  const demoteTo =
+    demotionRank !== '' ? demotionRank : (lowerRanks[0]?.id ?? '');
   const [antipathyNpc, setAntipathyNpc] = useState('');
   const [antipathyStatus, setAntipathyStatus] = useState(NpcStatus.Ordinary);
   const [trait, setTrait] = useState('');
@@ -1063,12 +1137,12 @@ const ReprimandOptions: React.FC<IOptionPickerProperties> = ({
           cost={cost(fixedReprimandCost(ReprimandOption.Demotion))}
           description={describe(ReprimandOption.Demotion)}
           disabled={
-            demotionRank === '' ||
+            demoteTo === '' ||
             hasSpend(ReprimandOption.Demotion) ||
             fixedReprimandCost(ReprimandOption.Demotion) > left
           }
           onAdd={() => {
-            const rank = findRank(character, demotionRank);
+            const rank = findRank(character, demoteTo);
             if (
               rank &&
               onAdd(
@@ -1084,13 +1158,17 @@ const ReprimandOptions: React.FC<IOptionPickerProperties> = ({
             }
           }}
         >
-          <DropDownSelect
-            items={rankItems(
-              RanksHelper.instance().getDemotionRanks(character),
-            )}
-            defaultValue={demotionRank}
-            onChange={setDemotionRank}
-          />
+          {lowerRanks.length ? (
+            <RankStep
+              character={character}
+              ranks={lowerRanks}
+              selected={demoteTo}
+              cost={cost(fixedReprimandCost(ReprimandOption.Demotion))}
+              onChange={setDemotionRank}
+            />
+          ) : (
+            <div className="small">{t('ReputationRoll.noLowerRank')}</div>
+          )}
         </OptionRow>
       ) : undefined}
 

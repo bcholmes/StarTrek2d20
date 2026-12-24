@@ -6604,5 +6604,8 @@
     "ReputationRoll.tally.left_other": "{{count}} left",
     "ReputationRoll.tally.spent": "{{spent}} of {{total}} used",
     "ReputationRoll.tally.chosen": "Chosen",
-    "ReputationRoll.tally.none": "Nothing chosen yet."
+    "ReputationRoll.tally.none": "Nothing chosen yet.",
+    "ReputationRoll.rankChange": "{{from}} → {{to}} ({{cost}})",
+    "ReputationRoll.noHigherRank": "There is no higher rank to promote to.",
+    "ReputationRoll.noLowerRank": "There is no lower rank to demote to."
 }
