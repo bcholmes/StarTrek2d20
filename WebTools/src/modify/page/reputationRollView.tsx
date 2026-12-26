@@ -599,7 +599,7 @@ const D20Shape: React.FC<{ children?: React.ReactNode }> = ({ children }) => (
 // --- Option pickers ------------------------------------------------------
 
 // A text field that reports every keystroke, so "Add" enables as you type.
-const TextField: React.FC<{
+export const TextField: React.FC<{
   id: string;
   labelName: string;
   value: string;

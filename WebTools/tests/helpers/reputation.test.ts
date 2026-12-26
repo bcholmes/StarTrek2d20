@@ -2,7 +2,9 @@ import { beforeAll, describe, expect, jest, test } from '@jest/globals';
 import i18next from 'i18next';
 import translations from '../../src/i18n/locales/en/translations.json';
 import {
+  AwardChangeStep,
   Character,
+  CharacterAwardHeld,
   CharacterRank,
   ReputationChangeStep,
   ReputationRollStep,
@@ -30,7 +32,10 @@ import {
   scoreReputationRoll,
 } from '../../src/helpers/reputation';
 import { characterReducer } from '../../src/state/characterReducer';
-import { addCharacterReputationRoll } from '../../src/state/characterActions';
+import {
+  addCharacterAwardChange,
+  addCharacterReputationRoll,
+} from '../../src/state/characterActions';
 
 Object.defineProperty(global, 'window', {
   value: {
@@ -366,5 +371,106 @@ describe('awards on character sheets', () => {
     expect(awardLines(['A', 'B', 'C'], 2)).toEqual(['Awards: A', 'B, C']);
     expect(awardLines(['A'], 0)).toEqual([]);
     expect(awardLines([], 4)).toEqual([]);
+  });
+});
+
+describe('awards added or removed by hand', () => {
+  const change = (
+    added: CharacterAwardHeld[],
+    removed: CharacterAwardHeld[] = [],
+  ) => {
+    const result = new AwardChangeStep();
+    result.added = added;
+    result.removed = removed;
+    return result;
+  };
+
+  test('awards recorded by hand are held like earned ones', () => {
+    const c = character();
+    c.improvements = [
+      change([
+        new CharacterAwardHeld(Award.StarCross),
+        new CharacterAwardHeld(Award.PalmLeafPeaceMission, 'Axanar'),
+      ]),
+    ];
+    expect(c.awards.map((a) => [a.award, a.detail])).toEqual([
+      [Award.StarCross, undefined],
+      [Award.PalmLeafPeaceMission, 'Axanar'],
+    ]);
+    expect(c.reprimands).toBe(0);
+    expect(c.reputation).toBe(3);
+  });
+
+  test('an award earned in a roll can be removed by hand, in history order', () => {
+    const c = character();
+    c.improvements = [
+      roll([
+        new ReputationSpend('acclaim', AcclaimOption.Award, 5, {
+          award: Award.MedalOfHonor,
+        }),
+      ]),
+      change([], [new CharacterAwardHeld(Award.MedalOfHonor)]),
+      change([new CharacterAwardHeld(Award.LegionOfHonor)]),
+    ];
+    expect(c.awards.map((a) => a.award)).toEqual([Award.LegionOfHonor]);
+  });
+
+  test('removing only takes away the award with the matching detail', () => {
+    const c = character();
+    c.improvements = [
+      change([
+        new CharacterAwardHeld(Award.PalmLeafPeaceMission, 'Axanar'),
+        new CharacterAwardHeld(Award.PalmLeafPeaceMission, 'Khitomer'),
+      ]),
+      change(
+        [],
+        [new CharacterAwardHeld(Award.PalmLeafPeaceMission, 'Khitomer')],
+      ),
+    ];
+    expect(c.awards.map((a) => a.detail)).toEqual(['Axanar']);
+  });
+
+  test('the change is added to the character history', () => {
+    const next = characterReducer(
+      { currentCharacter: character(), isModified: false } as never,
+      addCharacterAwardChange(
+        change([new CharacterAwardHeld(Award.SurgeonsDecoration)]),
+      ),
+    ).currentCharacter;
+    expect(next.awards.map((a) => a.award)).toEqual([Award.SurgeonsDecoration]);
+  });
+
+  test('an award change survives encoding', () => {
+    const c = character();
+    c.improvements = [
+      change(
+        [
+          new CharacterAwardHeld(
+            Award.CochraneMedalOfExcellence,
+            'Warp Theory',
+          ),
+        ],
+        [new CharacterAwardHeld(Award.StarCross)],
+      ),
+    ];
+    const restored = marshaller.decodeCharacter(
+      marshaller.decode(marshaller.encodeMainCharacter(c)),
+    );
+    const [step] = restored.improvements.filter(
+      (i) => i instanceof AwardChangeStep,
+    ) as AwardChangeStep[];
+    expect(step.added).toEqual([
+      new CharacterAwardHeld(Award.CochraneMedalOfExcellence, 'Warp Theory'),
+    ]);
+    expect(step.removed).toEqual([new CharacterAwardHeld(Award.StarCross)]);
+  });
+
+  test('unknown awards in a saved change are skipped', () => {
+    const step = marshaller.decodeAwardChange({
+      added: [{ award: 'NotAnAward' }, { award: 'StarCross', detail: 5 }, null],
+      removed: 'nonsense',
+    });
+    expect(step.added).toEqual([new CharacterAwardHeld(Award.StarCross)]);
+    expect(step.removed).toEqual([]);
   });
 });

@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Header } from '../components/header';
 import type { Character } from '../common/character';
+import { AwardChangeStep, ReputationRollStep } from '../common/character';
 import { AwardsHelper } from '../helpers/awards';
 import { describeReputationSpend } from '../modify/page/reputationSpendText';
 import { scoreReputationRoll } from '../helpers/reputation';
@@ -33,8 +34,14 @@ export const ReputationHistoryView: React.FC<{ character: Character }> = ({
   character,
 }) => {
   const { t } = useTranslation();
-  const rolls = character.reputationRolls;
-  if (!rolls.length) return undefined;
+  const entries = (character.improvements ?? []).filter(
+    (i) => i instanceof ReputationRollStep || i instanceof AwardChangeStep,
+  ) as (ReputationRollStep | AwardChangeStep)[];
+  if (!entries.length) return undefined;
+  const names = (list: AwardChangeStep['added']) =>
+    AwardsHelper.summarize(list)
+      .map((a) => a.displayName)
+      .join(', ');
   return (
     <div className="row align-items-stretch">
       <div className="col-12">
@@ -42,7 +49,30 @@ export const ReputationHistoryView: React.FC<{ character: Character }> = ({
           {t('ReputationRoll.history')}
         </Header>
       </div>
-      {rolls.map((r, i) => {
+      {entries.map((r, i) => {
+        if (r instanceof AwardChangeStep) {
+          return (
+            <div className="col-12 col-md-6 my-3" key={'award-change-' + i}>
+              <div className="pb-3 view-border-bottom h-100">
+                <Header level={3}>{t('AwardChange.history.title')}</Header>
+                {r.added.length ? (
+                  <div className="small">
+                    {t('AwardChange.history.added', {
+                      awards: names(r.added),
+                    })}
+                  </div>
+                ) : undefined}
+                {r.removed.length ? (
+                  <div className="small">
+                    {t('AwardChange.history.removed', {
+                      awards: names(r.removed),
+                    })}
+                  </div>
+                ) : undefined}
+              </div>
+            </div>
+          );
+        }
         const outcome = scoreReputationRoll(
           r.dice,
           r.reputationBefore,

@@ -34,6 +34,8 @@ import {
   OtherDetails,
   ReputationChangeStep,
   ReputationRollStep,
+  AwardChangeStep,
+  CharacterAwardHeld,
   ReputationSpend,
   TokenConfig,
   ImageConfig,
@@ -812,6 +814,8 @@ class Marshaller {
           return result;
         } else if (i instanceof ReputationRollStep) {
           return this.encodeReputationRoll(i);
+        } else if (i instanceof AwardChangeStep) {
+          return this.encodeAwardChange(i);
         } else if (i instanceof LogEntry) {
           return this.encodeLogEntry(i);
         } else {
@@ -856,6 +860,37 @@ class Marshaller {
       return spend;
     });
     return result;
+  }
+
+  encodeAwardChange(change: AwardChangeStep) {
+    const encode = (a: CharacterAwardHeld) => {
+      const result = { award: Award[a.award] };
+      if (a.detail?.length) result['detail'] = a.detail;
+      return result;
+    };
+    return {
+      type: 'awardChange',
+      added: change.added.map(encode),
+      removed: change.removed.map(encode),
+    };
+  }
+
+  decodeAwardChange(source: unknown) {
+    const json = (source ?? {}) as Record<string, unknown>;
+    const decode = (list: unknown) =>
+      (Array.isArray(list) ? list : [])
+        .map((a) => {
+          const award = Award[a?.['award'] as string];
+          if (award == null) return undefined;
+          const detail =
+            typeof a['detail'] === 'string' ? a['detail'] : undefined;
+          return new CharacterAwardHeld(award, detail);
+        })
+        .filter((a) => a != null);
+    const change = new AwardChangeStep();
+    change.added = decode(json['added']);
+    change.removed = decode(json['removed']);
+    return change;
   }
 
   decodeReputationRoll(source: unknown) {
@@ -2881,6 +2916,8 @@ class Marshaller {
             return new ReputationChangeStep(reputation);
           } else if (j['type'] === 'reputationRoll') {
             return this.decodeReputationRoll(j);
+          } else if (j['type'] === 'awardChange') {
+            return this.decodeAwardChange(j);
           } else if (j['type'] === 'logEntry') {
             return this.decodeLogEntry(j);
           } else {

@@ -10,6 +10,7 @@ export enum ModificationType {
   GeneralEdit,
   VersionUpgrade,
   ReputationRoll,
+  Awards,
 }
 
 export class ModificationModel {
@@ -34,6 +35,7 @@ export class Modifications {
   private items: ModificationModel[] = [
     new ModificationModel(ModificationType.LogEntry, 'Log Entry'),
     new ModificationModel(ModificationType.ReputationRoll, 'Reputation Roll'),
+    new ModificationModel(ModificationType.Awards, 'Awards'),
     new ModificationModel(ModificationType.Reputation, 'Reputation'),
     new ModificationModel(
       ModificationType.CharacterAdvancement,

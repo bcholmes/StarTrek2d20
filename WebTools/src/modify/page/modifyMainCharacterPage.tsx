@@ -30,6 +30,7 @@ import { LogEntrySelectionView } from './logEntrySelectionView';
 import { CharacterAdvancementStep } from '../../common/character';
 import { GeneralEditView } from './generalEditView';
 import { ReputationChangeView } from './reputationChangeView';
+import { AwardChangeView } from './awardChangeView';
 import { ReputationRollView } from './reputationRollView';
 
 enum Step {
@@ -41,6 +42,7 @@ enum Step {
   ModificationDetails,
   ReputationChange,
   ReputationRoll,
+  Awards,
   Finish,
 }
 
@@ -85,6 +87,12 @@ const ModifyMainCharacterPageBase: React.FC<ICharacterProperties> = ({
         new DropDownElement(
           ModificationType.ReputationRoll,
           t('ModificationType.name.reputationRoll'),
+        ),
+      );
+      result.push(
+        new DropDownElement(
+          ModificationType.Awards,
+          t('ModificationType.name.awards'),
         ),
       );
       result.push(
@@ -472,6 +480,8 @@ const ModifyMainCharacterPageBase: React.FC<ICharacterProperties> = ({
       return [Step.Initial, Step.ReputationChange, Step.Finish];
     } else if (modificationType === ModificationType.ReputationRoll) {
       return [Step.Initial, Step.ReputationRoll, Step.Finish];
+    } else if (modificationType === ModificationType.Awards) {
+      return [Step.Initial, Step.Awards, Step.Finish];
     } else {
       return [];
     }
@@ -497,6 +507,14 @@ const ModifyMainCharacterPageBase: React.FC<ICharacterProperties> = ({
       case Step.ReputationRoll:
         return (
           <ReputationRollView
+            onNextStep={nextStep}
+            onPreviousStep={previousStep}
+            character={character}
+          />
+        );
+      case Step.Awards:
+        return (
+          <AwardChangeView
             onNextStep={nextStep}
             onPreviousStep={previousStep}
             character={character}

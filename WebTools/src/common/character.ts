@@ -335,6 +335,21 @@ export class CharacterAwardHeld {
   }
 }
 
+// Awards added or removed by hand rather than through a Reputation roll: for
+// awards a character earned before their rolls were recorded here, or to
+// correct the record. No Acclaim or Reprimands are involved.
+export class AwardChangeStep {
+  added: CharacterAwardHeld[] = [];
+  removed: CharacterAwardHeld[] = [];
+
+  copy() {
+    const result = new AwardChangeStep();
+    result.added = [...this.added];
+    result.removed = [...this.removed];
+    return result;
+  }
+}
+
 export class CharacterAdvancementStep {
   choice: CharacterAdvancementChoice;
   value: string | Attribute | Department | SelectedTalent;
@@ -725,6 +740,7 @@ export class Character extends Construct implements IWeaponDiceProvider {
     | Promotion
     | ReputationChangeStep
     | ReputationRollStep
+    | AwardChangeStep
     | LogEntry
   )[];
 
@@ -793,20 +809,28 @@ export class Character extends Construct implements IWeaponDiceProvider {
 
   get awards() {
     const result: CharacterAwardHeld[] = [];
-    this.reputationRolls.forEach((r) =>
-      r.spends.forEach((s) => {
-        if (s.award == null) {
-          return;
-        } else if (s.is('acclaim', AcclaimOption.Award)) {
-          result.push(new CharacterAwardHeld(s.award, s.detail));
-        } else if (s.is('reprimand', ReprimandOption.StrippedOfAward)) {
-          const index = result.findIndex(
-            (a) => a.award === s.award && (a.detail ?? '') === (s.detail ?? ''),
-          );
-          if (index >= 0) result.splice(index, 1);
-        }
-      }),
-    );
+    const remove = (award: Award, detail?: string) => {
+      const index = result.findIndex(
+        (a) => a.award === award && (a.detail ?? '') === (detail ?? ''),
+      );
+      if (index >= 0) result.splice(index, 1);
+    };
+    this.improvements?.forEach((i) => {
+      if (i instanceof ReputationRollStep) {
+        i.spends.forEach((s) => {
+          if (s.award == null) {
+            return;
+          } else if (s.is('acclaim', AcclaimOption.Award)) {
+            result.push(new CharacterAwardHeld(s.award, s.detail));
+          } else if (s.is('reprimand', ReprimandOption.StrippedOfAward)) {
+            remove(s.award, s.detail);
+          }
+        });
+      } else if (i instanceof AwardChangeStep) {
+        i.removed.forEach((a) => remove(a.award, a.detail));
+        i.added.forEach((a) => result.push(a));
+      }
+    });
     return result;
   }
 

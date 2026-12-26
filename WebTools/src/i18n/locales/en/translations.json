@@ -6587,7 +6587,7 @@
     "ReputationRoll.reprimand.status.description": "With the gamemaster, add a trait reflecting dishonor or disgrace (or the ship's, for a commanding officer).",
     "ReputationRoll.reprimand.strippedOfAward": "Stripped of Award",
     "ReputationRoll.reprimand.strippedOfAward.description": "Give up an award; uses Reprimands equal to its cost.",
-    "ReputationRoll.history": "Reputation Rolls",
+    "ReputationRoll.history": "Reputation History",
     "ReputationRoll.history.summary": "{{positive}} positive, {{negative}} negative. Dice: {{dice}} ({{successes}} successes, {{method}}).",
     "ReputationRoll.history.app": "rolled in app",
     "ReputationRoll.history.manual": "entered by hand",
@@ -6608,5 +6608,16 @@
     "ReputationRoll.rankChange": "{{from}} → {{to}} ({{cost}})",
     "ReputationRoll.noHigherRank": "There is no higher rank to promote to.",
     "ReputationRoll.noLowerRank": "There is no lower rank to demote to.",
-    "Award.text.count": "(x{{count}})"
+    "Award.text.count": "(x{{count}})",
+    "ModificationType.name.awards": "Awards",
+    "AwardChange.instruction": "Record awards the character already holds, such as ones earned before their Reputation rolls were tracked here, or remove awards they no longer hold. No Acclaim or Reprimands are spent. To earn an award in play, use a Reputation Roll instead.",
+    "AwardChange.current": "Current Awards",
+    "AwardChange.none": "No awards yet.",
+    "AwardChange.add": "Add an Award",
+    "AwardChange.adding": "Adding: {{awards}}",
+    "AwardChange.removing": "Removing: {{awards}}",
+    "AwardChange.error.noChanges": "Add or remove at least one award first.",
+    "AwardChange.history.title": "Awards Updated",
+    "AwardChange.history.added": "Added: {{awards}}",
+    "AwardChange.history.removed": "Removed: {{awards}}"
 }

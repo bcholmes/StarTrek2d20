@@ -9,10 +9,16 @@ export const describeReputationSpend = (s: ReputationSpend, t: TFunction) => {
     s.kind === 'acclaim'
       ? t(makeKey('ReputationRoll.acclaim.', AcclaimOption[s.option]))
       : t(makeKey('ReputationRoll.reprimand.', ReprimandOption[s.option]));
+  // An award's detail is part of its name ("Palm Leaf of Axanar Peace
+  // Mission"), so it isn't repeated after it.
+  const award =
+    s.award != null
+      ? AwardsHelper.summarize([{ award: s.award, detail: s.detail }])[0]
+      : undefined;
   const extras = [
-    s.award != null ? AwardsHelper.getAward(s.award)?.localizedName : '',
+    award?.displayName ?? '',
     s.rank != null ? s.rank.localizedName : '',
-    s.detail ?? '',
+    award == null ? (s.detail ?? '') : '',
   ].filter((x) => x?.length);
   const label = extras.length ? `${name}: ${extras.join(' — ')}` : name;
   return `${label} (${t('ReputationRoll.cost', { count: s.cost })})`;

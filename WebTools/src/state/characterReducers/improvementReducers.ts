@@ -10,6 +10,7 @@ import type { SelectedTalent } from '../../common/selectedTalent';
 import { CharacterAdvancementChoice } from '../../modify/model/characterAdvancementChoice';
 import {
   addCharacterLogEntry,
+  addCharacterAwardChange,
   addCharacterReputationRoll,
   modifyCharacterAddAdvancement,
   modifyCharacterRank,
@@ -45,6 +46,14 @@ export const registerImprovementReducers = (
         temp.improvements = [];
       }
       temp.improvements.push(new ReputationChangeStep(action.payload.delta));
+    });
+  });
+  builder.addCase(addCharacterAwardChange, (state, action) => {
+    return withCharacter(state, action, (temp, action) => {
+      if (temp.improvements == null) {
+        temp.improvements = [];
+      }
+      temp.improvements.push(action.payload.change.copy());
     });
   });
   builder.addCase(addCharacterReputationRoll, (state, action) => {
