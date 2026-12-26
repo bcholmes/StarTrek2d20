@@ -40,6 +40,10 @@ exports[`MapTool export of characters golden output 1`] = `
             "value": "5"
         },
         {
+            "name": "Reprimands",
+            "value": "0"
+        },
+        {
             "name": "Control",
             "value": "7"
         },
@@ -114,6 +118,10 @@ exports[`MapTool export of characters golden output 1`] = `
         {
             "name": "Talents",
             "value": "[{\\"name\\":\\"Bold\\",\\"rank\\":1,\\"category\\":\\"TalentCategory.general\\",\\"requirement\\":\\"\\",\\"description\\":\\"\\"},{\\"name\\":\\"Cautious\\",\\"rank\\":1,\\"category\\":\\"TalentCategory.general\\",\\"requirement\\":\\"\\",\\"description\\":\\"\\"},{\\"name\\":\\"Untapped Potential\\",\\"rank\\":1,\\"category\\":\\"TalentCategory.career (CareerType.solo.young.name)\\",\\"requirement\\":\\"Only available to Young characters\\",\\"description\\":\\"The character is inexperienced, but talented and with a bright future in Starfleet. The character may not have or increase any Attribute above 11, or any Discipline above 4 while they have this Talent (and may have to adjust Attributes and Disciplines accordingly at the end of character creation). Whenever the character succeeds at a Task for which they bought one or more additional dice with either Momentum or Threat, they may roll 1CD. The character receives bonus Momentum equal to the roll, and adds one point to Threat if an Effect is rolled. The character cannot gain any higher rank than lieutenant (junior grade) while they possess this Talent.\\"},{\\"name\\":\\"Advisor\\",\\"rank\\":1,\\"category\\":\\"Command\\",\\"requirement\\":\\"Requires Command 2+, Main Character only\\",\\"description\\":\\"Whenever you assist another character using your Command Discipline, the character being assisted may re-roll one d20.\\"},{\\"name\\":\\"Supervisor\\",\\"rank\\":1,\\"category\\":\\"Command\\",\\"requirement\\":\\"\\",\\"description\\":\\"The ship’s Crew Support increases by one. This increase is cumulative if multiple Main Characters in the group select it.\\"}]"
+        },
+        {
+            "name": "Awards",
+            "value": "[]"
         },
         {
             "name": "SpeciesAbility",
