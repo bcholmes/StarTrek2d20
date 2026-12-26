@@ -23,7 +23,13 @@ jobs:
           cache-dependency-path: WebTools/package-lock.json
 
       - run: npm ci
-      - run: npm test
+      - run: npm run test:coverage
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run prettier:check
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-report
+          path: WebTools/coverage/
