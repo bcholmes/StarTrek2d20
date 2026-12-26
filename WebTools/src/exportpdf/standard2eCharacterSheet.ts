@@ -26,6 +26,7 @@ import type { LogEntry } from '../common/logEntry';
 import { FontOptions } from './fontOptions';
 import { TokenHelper } from './tokenHelper';
 import { fontLoader2e } from './fontLoader';
+import { awardNames, awardsHeading } from './awardLines';
 
 export class Standard2eCharacterSheet extends BaseFormFillingSheet {
   static labelColour: SimpleColor = SimpleColor.from('#1A82AF');
@@ -597,10 +598,12 @@ export class Standard2eCharacterSheet extends BaseFormFillingSheet {
   }
 
   fillTalents(form: PDFForm, character: Character): void {
-    const talents = character.rankedTalents
-      .map((t) => t.displayNameWithMultiple)
-      .join('\n');
-    this.fillField(form, 'Talents', talents);
+    const lines = character.rankedTalents.map((t) => t.displayNameWithMultiple);
+    const awards = awardNames(character);
+    if (awards.length) {
+      lines.push(awardsHeading(), ...awards);
+    }
+    this.fillField(form, 'Talents', lines.join('\n'));
   }
 
   fillSpeciesAbility(form: PDFForm, character: Character): void {

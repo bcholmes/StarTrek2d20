@@ -48,6 +48,7 @@ import { Portrait2eStationSheet } from './portrait2eStationSheet';
 import { Implant } from '../helpers/borgImplant';
 import { isKlingonWarriorType } from '../helpers/klingonWarrior';
 import { BasicGeneratedPortraitCharacterSheet } from './generated2ePortraitSheet';
+import { fillAwardFields } from './awardLines';
 
 abstract class BasicSheet implements ICharacterSheet {
   formFont: PDFFont;
@@ -737,6 +738,9 @@ abstract class BasicFullCharacterSheet extends BasicShortCharacterSheet {
 
       i++;
     });
+    fillAwardFields(form, character, 'Talent ', i, (name, value) =>
+      this.fillField(form, name, value),
+    );
   }
 
   fillEquipment(form: PDFForm, character: Character) {

@@ -10,26 +10,21 @@ export const AwardsBlockView: React.FC<{ character: Character }> = ({
   character,
 }) => {
   const { t } = useTranslation();
-  const awards = character.awards;
+  const awards = AwardsHelper.summarize(character.awards);
   if (!awards.length) return undefined;
   return (
     <div className="mt-4">
       <Header level={2}>{t('Construct.other.awards')}</Header>
-      {awards.map((a, i) => {
-        const model = AwardsHelper.getAward(a.award);
-        return (
-          <div className="view-border-bottom py-2" key={'award-' + i}>
-            <div className="text-white">
-              <strong>{model?.localizedName}</strong>
-              {a.detail ? ' — ' + a.detail : ''}
-            </div>
-            <div className="small">
-              {model?.localizedBenefit}{' '}
-              {t('ReputationRoll.award.page', { page: model?.page })}
-            </div>
+      {awards.map((a, i) => (
+        <div className="view-border-bottom py-2" key={'award-' + i}>
+          <div className="text-white">
+            <strong>{a.displayName}</strong>
           </div>
-        );
-      })}
+          <div className="small">
+            {a.model.localizedBenefit} {a.pageReference}
+          </div>
+        </div>
+      ))}
     </div>
   );
 };

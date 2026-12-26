@@ -50,7 +50,7 @@ export class AwardModel {
   private localized(suffix: string, fallback: string) {
     const key = makeKey('Award.', Award[this.id], suffix);
     const result = i18next.t(key);
-    return result === key ? fallback : result;
+    return result && result !== key ? result : fallback;
   }
 
   get localizedName() {
@@ -63,6 +63,40 @@ export class AwardModel {
 
   get localizedBenefit() {
     return this.localized('.benefit', this.benefit);
+  }
+}
+
+// One line on a character sheet: an award, the detail it was earned for (a
+// focus or a peace mission) and how many times it is held.
+export class HeldAwardSummary {
+  readonly model: AwardModel;
+  readonly detail?: string;
+  readonly count: number;
+
+  constructor(model: AwardModel, detail: string | undefined, count: number) {
+    this.model = model;
+    this.detail = detail;
+    this.count = count;
+  }
+
+  // "Palm Leaf of Axanar Peace Mission", "Cochrane Medal of Excellence
+  // (Warp Theory)", "Starfleet Medal of Honor (x2)".
+  get displayName() {
+    let name = this.model.localizedName;
+    const detail = this.detail?.trim();
+    if (detail) {
+      name = name.includes('(X)')
+        ? name.replace('(X)', detail)
+        : name + ' (' + detail + ')';
+    }
+    if (this.count > 1) {
+      name += ' ' + i18next.t('Award.text.count', { count: this.count });
+    }
+    return name;
+  }
+
+  get pageReference() {
+    return i18next.t('ReputationRoll.award.page', { page: this.model.page });
   }
 }
 
@@ -167,6 +201,30 @@ class Awards {
 
   getAward(id: Award) {
     return this.awards.find((a) => a.id === id);
+  }
+
+  // Groups the awards a character holds, in the order first earned, so that
+  // repeated awards are listed once with a count.
+  summarize(held: { award: Award; detail?: string }[]) {
+    const result: HeldAwardSummary[] = [];
+    held.forEach((h) => {
+      const model = this.getAward(h.award);
+      if (model == null) return;
+      const detail = h.detail?.trim() || undefined;
+      const index = result.findIndex(
+        (r) => r.model.id === h.award && r.detail === detail,
+      );
+      if (index >= 0) {
+        result[index] = new HeldAwardSummary(
+          model,
+          detail,
+          result[index].count + 1,
+        );
+      } else {
+        result.push(new HeldAwardSummary(model, detail, 1));
+      }
+    });
+    return result;
   }
 }
 

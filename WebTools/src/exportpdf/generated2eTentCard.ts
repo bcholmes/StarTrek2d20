@@ -52,6 +52,7 @@ import {
 import { TokenHelper } from './tokenHelper';
 import { SubTitle } from './subTitle';
 import { PageArea } from './pageArea';
+import { awardNames, awardsHeading } from './awardLines';
 
 export class BasicGeneratedTentCardCharacterSheet extends BaseNonForm2eSheet {
   firstBlock: Column = new Column(20.2, 255.2, 165.3, 158.9);
@@ -303,6 +304,22 @@ export class BasicGeneratedTentCardCharacterSheet extends BaseNonForm2eSheet {
         }
       }
     });
+
+    const awards = awardNames(character);
+    if (awards.length) {
+      paragraph = paragraph?.nextParagraph(0.8);
+      paragraph?.append(awardsHeading(), bold);
+      paragraph?.write();
+      awards.forEach((award) => {
+        paragraph = paragraph?.nextParagraph();
+        paragraph?.indent(15);
+        paragraph?.append(award, standard);
+        paragraph?.write();
+        if (paragraph?.lines?.length) {
+          bullet2EWriter(page, paragraph, tealColour2e);
+        }
+      });
+    }
   }
 
   writeValues(page: PDFPage, character: Character) {

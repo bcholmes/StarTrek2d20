@@ -6607,5 +6607,6 @@
     "ReputationRoll.tally.none": "Nothing chosen yet.",
     "ReputationRoll.rankChange": "{{from}} → {{to}} ({{cost}})",
     "ReputationRoll.noHigherRank": "There is no higher rank to promote to.",
-    "ReputationRoll.noLowerRank": "There is no lower rank to demote to."
+    "ReputationRoll.noLowerRank": "There is no lower rank to demote to.",
+    "Award.text.count": "(x{{count}})"
 }

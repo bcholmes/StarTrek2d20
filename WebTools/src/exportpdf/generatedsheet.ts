@@ -1,8 +1,15 @@
+import i18next from 'i18next';
 import type { PDFDocument, PDFFont, PDFPage } from '@cantoo/pdf-lib';
 import type { ICharacterSheet, SheetTag } from './icharactersheet';
 import fontkit from '@pdf-lib/fontkit';
 import type { Construct } from '../common/construct';
-import { ReadableTalentModel } from './talentWriter';
+import {
+  ReadableTalentModel,
+  WritableAward,
+  WritableHeading,
+} from './talentWriter';
+import type { WritableItem } from './talentWriter';
+import { AwardsHelper } from '../helpers/awards';
 import type { RoleModel } from '../helpers/roles';
 import { RolesHelper } from '../helpers/roles';
 import type { SpeciesAbility } from '../helpers/speciesAbility';
@@ -289,8 +296,7 @@ export abstract class BasicGeneratedSheet implements ICharacterSheet {
 }
 
 export const assembleWritableItems = (character: Character) => {
-  const result: (ReadableTalentModel | RoleModel | SpeciesAbilityAndOptions)[] =
-    [];
+  const result: WritableItem[] = [];
 
   if (character.role != null) {
     const role = RolesHelper.instance.getRole(character.role, character.type);
@@ -392,6 +398,13 @@ export const assembleWritableItems = (character: Character) => {
       result.push(readableTalent);
     }
   });
+
+  // Awards earned with Acclaim follow the talents, under their own heading.
+  const awards = AwardsHelper.summarize(character.awards ?? []);
+  if (awards.length) {
+    result.push(new WritableHeading(i18next.t('Construct.other.awards') + ':'));
+    awards.forEach((a) => result.push(new WritableAward(a)));
+  }
 
   return result;
 };

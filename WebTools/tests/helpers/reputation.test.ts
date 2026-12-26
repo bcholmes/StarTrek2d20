@@ -1,4 +1,6 @@
-import { describe, expect, jest, test } from '@jest/globals';
+import { beforeAll, describe, expect, jest, test } from '@jest/globals';
+import i18next from 'i18next';
+import translations from '../../src/i18n/locales/en/translations.json';
 import {
   Character,
   CharacterRank,
@@ -9,7 +11,10 @@ import {
 import { CharacterType } from '../../src/common/characterType';
 import { marshaller } from '../../src/helpers/marshaller';
 import { Rank } from '../../src/helpers/ranks';
-import { Award } from '../../src/helpers/awards';
+import { Award, AwardsHelper } from '../../src/helpers/awards';
+import { assembleWritableItems } from '../../src/exportpdf/generatedsheet';
+import type { WritableHeading } from '../../src/exportpdf/talentWriter';
+import { awardLines } from '../../src/exportpdf/awardLines';
 import {
   AcclaimOption,
   NegativeInfluence,
@@ -303,5 +308,63 @@ describe('saving and loading', () => {
     expect(r.dice).toEqual([3]);
     expect(r.spends).toEqual([]);
     expect(r.reputationBefore).toBe(3);
+  });
+});
+
+describe('awards on character sheets', () => {
+  beforeAll(async () => {
+    await i18next.init({
+      lng: 'en',
+      resources: { en: { translation: translations } },
+    });
+  });
+
+  const held = (award: Award, detail?: string) => ({ award, detail });
+
+  test('repeated awards are listed once with a count', () => {
+    const lines = AwardsHelper.summarize([
+      held(Award.MedalOfHonor),
+      held(Award.StarCross),
+      held(Award.MedalOfHonor),
+    ]).map((a) => a.displayName);
+    expect(lines).toEqual(['Starfleet Medal of Honor (x2)', 'Star Cross']);
+  });
+
+  test('the detail an award was earned for is part of its name', () => {
+    const lines = AwardsHelper.summarize([
+      held(Award.PalmLeafPeaceMission, 'Axanar'),
+      held(Award.PalmLeafPeaceMission, 'Khitomer'),
+      held(Award.CochraneMedalOfExcellence, 'Warp Theory'),
+    ]).map((a) => a.displayName);
+    expect(lines).toEqual([
+      'Palm Leaf of Axanar Peace Mission',
+      'Palm Leaf of Khitomer Peace Mission',
+      'Cochrane Medal of Excellence (Warp Theory)',
+    ]);
+  });
+
+  test('awards are added to the talents written on text sheets', () => {
+    const c = character();
+    c.improvements = [
+      roll([
+        new ReputationSpend('acclaim', AcclaimOption.Award, 4, {
+          award: Award.PikeMedalOfValor,
+        }),
+      ]),
+    ];
+    const items = assembleWritableItems(c);
+    expect(items.slice(-2).map((i) => i.constructor.name)).toEqual([
+      'WritableHeading',
+      'WritableAward',
+    ]);
+    expect((items[items.length - 2] as WritableHeading).text).toBe('Awards:');
+  });
+
+  test('one-line boxes get a heading line when there is room', () => {
+    expect(awardLines(['A', 'B'], 3)).toEqual(['Awards:', 'A', 'B']);
+    expect(awardLines(['A', 'B'], 2)).toEqual(['Awards: A', 'B']);
+    expect(awardLines(['A', 'B', 'C'], 2)).toEqual(['Awards: A', 'B, C']);
+    expect(awardLines(['A'], 0)).toEqual([]);
+    expect(awardLines([], 4)).toEqual([]);
   });
 });
