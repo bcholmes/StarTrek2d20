@@ -2,7 +2,8 @@ import type { NotableSpatialPhenomenonModel } from './notableSpacialPhenomena';
 import type { SectorCoordinates } from './sector';
 import type { Star } from './star';
 import type { World } from './world';
-import { GasGiantDetails } from './world';
+import { AsteroidBeltDetails, GasGiantDetails } from './world';
+import { WorldClass } from './worldClass';
 
 export enum CompanionType {
   Close,
@@ -126,5 +127,48 @@ export class StarSystem {
       }
     });
     return result;
+  }
+
+  findAllOrbits() {
+    let orbits = this.worlds?.map((w) => w.orbitalRadius) ?? [];
+    if (
+      this.worlds?.length &&
+      this.worlds[0].worldClass.id === WorldClass.AsteroidBelt
+    ) {
+      const belt = this.worlds[0];
+      if (belt.worldDetails instanceof AsteroidBeltDetails) {
+        orbits.push(
+          belt.orbitalRadius -
+            (belt.worldDetails as AsteroidBeltDetails).depth / 2,
+        );
+      }
+    }
+    if (
+      this.worlds?.length &&
+      this.worlds[this.worlds.length - 1].worldClass.id ===
+        WorldClass.AsteroidBelt
+    ) {
+      const belt = this.worlds[this.worlds.length - 1];
+      if (belt.worldDetails instanceof AsteroidBeltDetails) {
+        orbits.push(
+          belt.orbitalRadius +
+            (belt.worldDetails as AsteroidBeltDetails).depth / 2,
+        );
+      }
+    }
+    if (this.gardenZoneInnerRadius) {
+      orbits.push(this.gardenZoneInnerRadius);
+    }
+    if (this.gardenZoneOuterRadius) {
+      orbits.push(this.gardenZoneOuterRadius);
+    }
+    orbits = orbits.sort((a, b) => {
+      if (a === b) {
+        return 0;
+      } else {
+        return a < b ? -1 : 1;
+      }
+    });
+    return orbits;
   }
 }

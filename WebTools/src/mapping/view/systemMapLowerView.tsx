@@ -111,7 +111,7 @@ export class SystemMapLowerView extends SystemMapView {
               <stop
                 stopColor={system.companionStar.spectralClass?.colour
                   ?.withAlpha(0)
-                  .asHex()}
+                  ?.asHex()}
                 offset={1}
               />
             </linearGradient>
@@ -140,7 +140,7 @@ export class SystemMapLowerView extends SystemMapView {
       }
     }
 
-    const orbits = this.findAllOrbits();
+    const orbits = system.findAllOrbits();
 
     let maxWorldDiameter = 50000;
     system.worlds

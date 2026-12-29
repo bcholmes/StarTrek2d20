@@ -21,7 +21,7 @@ function createOffscreenCanvas(width: number, height: number) {
 }
 
 export class TokenHelper {
-  private static async toPngBytes(data) {
+  static async toPngBytes(data) {
     const { width, height, svg } = data;
     const canvas = createOffscreenCanvas(width, height);
     const ctx = canvas.getContext('2d');

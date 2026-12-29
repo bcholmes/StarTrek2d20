@@ -114,7 +114,7 @@ export class AsteroidBeltDetails extends WorldDetails {
     if (this.asteroidSize != null) {
       result.push(
         new WorldAttribute(
-          i18next.t('World.attribute.predominantSize'),
+          'World.attribute.predominantSize',
           (this.asteroidSize >= 1000
             ? (this.asteroidSize / 1000).toFixed(0) + 'km'
             : this.asteroidSize.toFixed(0) + 'm') + ' Diameter',
@@ -124,7 +124,7 @@ export class AsteroidBeltDetails extends WorldDetails {
     if (this.depth != null) {
       result.push(
         new WorldAttribute(
-          i18next.t('World.attribute.beltWidth'),
+          'World.attribute.beltWidth',
           this.depth.toFixed(2) + ' AUs',
         ),
       );
@@ -308,15 +308,10 @@ export class GasGiantDetails extends WorldDetails {
   get attributeList() {
     const result = [];
     result.push(
-      new WorldAttribute(
-        i18next.t('World.attribute.satellites'),
-        this.satelliteDetails,
-      ),
+      new WorldAttribute('World.attribute.satellites', this.satelliteDetails),
     );
     if (this.ring != null) {
-      result.push(
-        new WorldAttribute(i18next.t('World.attribute.ring'), this.ring.name),
-      );
+      result.push(new WorldAttribute('World.attribute.ring', this.ring.name));
     }
     return result;
   }
@@ -354,14 +349,14 @@ export class StandardWorldDetails extends WorldDetails {
     if (this.tidallyLocked != null) {
       result.push(
         new WorldAttribute(
-          i18next.t('World.attribute.rotation'),
+          'World.attribute.rotation',
           i18next.t('World.attribute.tidallyLocked'),
         ),
       );
     } else if (this.rotationPeriod) {
       result.push(
         new WorldAttribute(
-          i18next.t('World.attribute.rotation'),
+          'World.attribute.rotation',
           this.rotationPeriod.toFixed(2) +
             ' hours' +
             (this.retrograde
@@ -373,7 +368,7 @@ export class StandardWorldDetails extends WorldDetails {
     if (this.axialTilt != null) {
       result.push(
         new WorldAttribute(
-          i18next.t('World.attribute.axialTilt'),
+          'World.attribute.axialTilt',
           this.axialTilt.toFixed(2) + '\u{b0}',
         ),
       );
@@ -381,7 +376,7 @@ export class StandardWorldDetails extends WorldDetails {
     if (this.hydrographicPercentage != null) {
       result.push(
         new WorldAttribute(
-          i18next.t('World.attribute.waterCoverage'),
+          'World.attribute.waterCoverage',
           this.hydrographicPercentage.toFixed(2) + '%',
         ),
       );
@@ -495,36 +490,31 @@ export class World {
 
   get attributeList(): WorldAttribute[] {
     const result = [];
+    if (this.name != null) {
+      result.push(new WorldAttribute('World.attribute.name', this.name));
+    }
+
     if (this.orbitLabel != null) {
       result.push(
-        new WorldAttribute(
-          i18next.t('World.attribute.designation'),
-          this.orbitLabel,
-        ),
+        new WorldAttribute('World.attribute.designation', this.orbitLabel),
       );
-    }
-    if (this.name != null) {
-      result.push(new WorldAttribute('Name', this.name));
     }
 
     if (this.worldClass.id === WorldClass.AsteroidBelt) {
       result.push(
-        new WorldAttribute(
-          i18next.t('World.attribute.classification'),
-          'Asteroid Belt',
-        ),
+        new WorldAttribute('World.attribute.classification', 'Asteroid Belt'),
       );
     } else if (this.worldClass.id === WorldClass.ArtificialPlanet) {
       result.push(
         new WorldAttribute(
-          i18next.t('World.attribute.classification'),
+          'World.attribute.classification',
           'Artificial Planet',
         ),
       );
     } else {
       result.push(
         new WorldAttribute(
-          i18next.t('World.attribute.classification'),
+          'World.attribute.classification',
           this.worldClass.fullDescription,
         ),
       );
@@ -532,17 +522,14 @@ export class World {
 
     if (this.notes?.length) {
       result.push(
-        new WorldAttribute(
-          i18next.t('World.attribute.notes'),
-          this.notes.join(', '),
-        ),
+        new WorldAttribute('World.attribute.notes', this.notes.join(', ')),
       );
     }
 
     if (this.isSatellite) {
       result.push(
         new WorldAttribute(
-          i18next.t('World.attribute.orbitalRadius'),
+          'World.attribute.orbitalRadius',
           Math.round(this.satelliteOrbitalRadius).toLocaleString('en-US') +
             ' km',
         ),
@@ -550,7 +537,7 @@ export class World {
       if (this.period != null) {
         result.push(
           new WorldAttribute(
-            i18next.t('World.attribute.orbitalPeriod'),
+            'World.attribute.orbitalPeriod',
             this.period.toFixed(3) + ' Earth Years',
           ),
         );
@@ -558,14 +545,14 @@ export class World {
     } else {
       result.push(
         new WorldAttribute(
-          i18next.t('World.attribute.orbitalRadius'),
+          'World.attribute.orbitalRadius',
           this.orbitalRadius.toFixed(2) + ' AUs',
         ),
       );
       if (this.period != null) {
         result.push(
           new WorldAttribute(
-            i18next.t('World.attribute.orbitalPeriod'),
+            'World.attribute.orbitalPeriod',
             this.period.toFixed(3) + ' Earth Years',
           ),
         );
@@ -574,7 +561,7 @@ export class World {
     if (this.orbitalEccentricity != null) {
       result.push(
         new WorldAttribute(
-          i18next.t('World.attribute.eccentricity'),
+          'World.attribute.eccentricity',
           this.orbitalEccentricity.toFixed(3),
         ),
       );
@@ -583,7 +570,7 @@ export class World {
     if (this.diameter != null) {
       result.push(
         new WorldAttribute(
-          i18next.t('World.attribute.diameter'),
+          'World.attribute.diameter',
           Math.round(this.diameter).toLocaleString('en-US') + ' km',
         ),
       );
@@ -591,7 +578,7 @@ export class World {
     if (this.density != null) {
       result.push(
         new WorldAttribute(
-          i18next.t('World.attribute.density'),
+          'World.attribute.density',
           this.density.toFixed(2) + ' Earth',
         ),
       );
@@ -599,7 +586,7 @@ export class World {
     if (this.mass != null) {
       result.push(
         new WorldAttribute(
-          i18next.t('World.attribute.mass'),
+          'World.attribute.mass',
           (this.mass > 1000
             ? Math.round(this.mass).toLocaleString('en-US')
             : this.mass.toFixed(2)) + ' Earth',
@@ -609,7 +596,7 @@ export class World {
     if (this.gravity != null) {
       result.push(
         new WorldAttribute(
-          i18next.t('World.attribute.gravity'),
+          'World.attribute.gravity',
           this.gravity.toFixed(2) + ' G',
         ),
       );
@@ -625,7 +612,7 @@ export class World {
     ) {
       result.push(
         new WorldAttribute(
-          i18next.t('World.attribute.satellites'),
+          'World.attribute.satellites',
           this.numberOfSatellites.toFixed(0),
         ),
       );
@@ -633,7 +620,7 @@ export class World {
     if (this.coreType != null) {
       result.push(
         new WorldAttribute(
-          i18next.t('World.attribute.core'),
+          'World.attribute.core',
           WorldCoreType[this.coreType],
         ),
       );
@@ -647,9 +634,7 @@ export class World {
             : f.localizedDescription,
         )
         .join(', ');
-      result.push(
-        new WorldAttribute(i18next.t('World.attribute.features'), features),
-      );
+      result.push(new WorldAttribute('World.attribute.features', features));
     }
     return result;
   }

@@ -19,7 +19,7 @@ export class SystemMapUpperView extends SystemMapView {
     let star2 = null;
     let companionGradient = null;
 
-    const orbits = this.findAllOrbits();
+    const orbits = system.findAllOrbits();
 
     if (system.companionStar) {
       if (system.companionType === CompanionType.Close) {

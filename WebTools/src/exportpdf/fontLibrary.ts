@@ -20,7 +20,6 @@ export class FontLibrary {
     const result = this.fonts[type];
     if (result == null) {
       console.log('Cannot find ' + FontType[type]);
-      console.log(Object.keys(this.fonts));
     }
     return result;
   }

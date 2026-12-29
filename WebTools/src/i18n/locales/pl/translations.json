@@ -1230,8 +1230,10 @@
     "CareerEvent.common.80.description": "Chociaż Zjednoczona Federacja Planet i Hegemonia Gornów miały ze sobą znikome kontakty formalne, to w połowie XXIII wieku doszło do znaczącej eskalacji w starciach pomiędzy tymi dwiema cywilizacjami, prowadzącymi do wielu poważnych nieporozumień. Wiele z pierwszych spotkań miało miejsce na ludzkich statkach kolonijnych w pobliżu granicy z terytorium Gornów, chociaż niewielu z ludzi pozostało przy życiu później. Gdy Federacja w latach 60. XXIII wieku zaczęła stawiać opór, a Gornowie zwiększyli nacisk ze swojej strony, doszło do znaczących strat na całym obszarze granicznym.",
 
     "CareerEvent.common.81.name": "Wojna federacyjno-klingońska",
+    "CareerEvent.common.81.description": "Stosunki pomiędzy Ziemią a Qo'noS nigdy nie były serdeczne, ale wzrost napięć federacyjno-klingońskich nastąpił po roku 2223. Rzadko dochodziło do otwartej wrogości, natomiast oba społeczeństwa utrzymywały stan zimnej wojny, przerywany krótkimi zwarciami. Zmieniło się to w połowie 2256r., gdy zelota imieniem T'Kuvma poszukiwał sposobu by zjednoczyć skłócone Wielkie Rody przeciwko jednemu wspólnemu wrogowi. Federację postrzegał jako zagrożenie dla zachowania klingońskiej kultury i tożsamości. Chociaż zginął w nadchodzącej bitwie, to zdążył rozniecić konfilkt, który trwał niemal rok. Gwiezdna Flota straciła jedną trzecią swoich sił a setki milionów obywateli Federacji zabito. Nieznane są straty po stronie Klingonów, ale możliwe, że były na podobnym poziomie. Po wojnie, zakończonej zawieszeniem broni po dojściu do władzy kanclerki L'Rell, napięcia pozostawały wciąż na wysokim poziomie ponad kolejne 30 lat.",
 
     "CareerEvent.common.82.name": "Przygraniczne starcia z Romulanami",
+    "CareerEvent.common.82.description": "Wojna ziemsko-romulańska zakończyła się w roku 2160, a w jej wyniku powstała Romulańska Strefa Neutralna, natomiast sami Romulanie przez ponad stulecie wstrzymali aktywności na tym obszarze. Przekierowali swoje wpływy na innych frontach, prowadząc do licznych starć z Klingonami i innymi sąsiadującymi cywilizacjami. Zmieniło się to w roku 2266, gdy nowoczesny prototyp okrętu klasy bird-of-prey naruszył Strefę Neutralną i zaatakował federacyjne posterunki. Atak ten doprowadził do impasu pomiędzy romulańskim okrętem a USS Enterprise, a także serii pomniejszych starć, ale także zainicjował otwarcie oficjalnych kanałów dyplomatycznych pomiędzy Federacją a Romulańskim Gwiezdnym Imperium.",
 
     "CareerEvent.common.83.name": "Traktat organiański",
 
@@ -1398,6 +1400,7 @@
     "Environment.klingon.anotherSpeciesWorld.description": "Dorastasz pomiędzy nie-Klingonami. Być może zamieszkujesz klingońską enklawę nadzorującą podbitą planetę lub należysz do społeczności wygnańców, a może zostałeś osierocony po bitwie czy katastrofie i przyjęty przez obcych. Możliwe, że dorastasz w Imperium albo poza nim. Jakakolwiek nie byłaby sytuacja, wybierasz służbę dla Imperium i chcesz udowodnić, że jesteś tak klingoński jak każdy urodzony na Qo'noS, nawet jeśli Twoje spojrzenie na klingońską kulturę i tradycje może być nieco odmienne.",
 
     "Environment.alternate.utopianParadise.name": "Utopijny raj",
+    "Environment.alternate.utopianParadise.description": "Dorastasz w pokojowym, prosperującym środowisku dobrobytu. Na Twoim świecie nie toczą się żadne wojny, nie ma tam też biedy, bezdomności, głodu czy przestępczości. Znasz te pojęcia z nauk o przeszłości, ale są dla Ciebie raczej teoretycznymi konceptami – niełatwo pojąć jak społeczeństwo może obrać tak destrukcyjny kurs. Zawsze miałeś do dyspozycji zasoby pozwalające nie tylko na przeżycie, ale także odpowiednie nadwyżki umożliwiające realizację wszelkich projektów i zachcianek.",
 
     "Environment.alternate.cosmopolitan.name": "Kosmopolityzm",
 
@@ -1710,6 +1713,7 @@
     "LifepathTalentReview.error.duplicate": "Wybierz inną opcję dla tego talentu wybieranego ponownie.",
 
     "LifepathTalentReview.originError": "{{origin}}: {{error}}",
+    "LifepathTalentReview.fixedNovice": "Talent \"Dobrze się zapowiada\" został automatycznie przypisany. Możesz wybrać Atrybut teraz lub podczas końcowego przeglądu tworzenia postaci.",
 
     "ModificationType.name.demotion": "Degradacja",
     "ModificationType.name.promotion": "Awans",

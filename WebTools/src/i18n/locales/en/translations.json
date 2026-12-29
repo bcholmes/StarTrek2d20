@@ -6440,6 +6440,7 @@
     "World.attribute.atmosphericContaminants": "Atmospheric Contaminants",
     "World.attribute.designation": "Designation",
     "World.attribute.classification": "Classification",
+    "World.attribute.name": "Name",
     "World.attribute.notes": "Notes",
     "World.attribute.orbitalRadius": "Orbital Radius",
     "World.attribute.orbitalPeriod": "Orbital Period",

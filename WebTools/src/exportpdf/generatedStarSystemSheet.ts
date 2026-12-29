@@ -13,6 +13,17 @@ import { SubTitle } from './subTitle';
 import { Paragraph } from './paragraph';
 import { FontOptions } from './fontOptions';
 import { type World } from '../mapping/table/world';
+import {
+  calculateRadius,
+  calculateXCoordinateForBody,
+  starSystemBottomView,
+  WORLD_BOTTOM_DIAGRAM_DIMENSIONS,
+} from './starSystemBottomView';
+import { TokenHelper } from './tokenHelper';
+import { TextAlign } from './textAlign';
+import { SimpleColor } from '../common/colour';
+
+const LEFT_MARGIN = 58;
 
 export class GeneratedStarSystemSheet {
   fonts: FontLibrary = new FontLibrary();
@@ -61,6 +72,11 @@ export class GeneratedStarSystemSheet {
   async populate(pdf: PDFDocument, starSystem: StarSystem) {
     await this.initializeFonts(pdf);
 
+    const pdfBytes4 = await fetch(
+      '/static/pdf/STA_2e_Landscape_Sheet_blank4.pdf',
+    ).then((res) => res.arrayBuffer());
+    const blankPdf4 = await PDFDocument.load(pdfBytes4);
+
     const pdfBytes = await fetch(
       '/static/pdf/STA_2e_Landscape_Sheet_blank.pdf',
     ).then((res) => res.arrayBuffer());
@@ -84,6 +100,18 @@ export class GeneratedStarSystemSheet {
       extraPages.push(p);
     }
 
+    const [page1] = await pdf.copyPages(blankPdf4, [0]);
+    new LandscapeSheetDecorations().drawSheetDecorations(page1, tealColour2e);
+    landscapeSheetTopTab2e(
+      page1,
+      starSystem.name,
+      tealColour2e,
+      this.fonts.fontByType(FontType.Heading),
+    );
+
+    const initialPage = pdf.addPage(page1);
+    await this.populateFirstPage(initialPage, pdf, starSystem);
+
     const page = pdf.addPage(extraPages[0]);
     const column = await this.fixedTextColumns(extraPages, pdf);
 
@@ -93,6 +121,98 @@ export class GeneratedStarSystemSheet {
       starSystem,
     );
     pageArea = this.populateWorldDetails(pageArea, pdf, starSystem);
+  }
+
+  async populateFirstPage(
+    initialPage: PDFPage,
+    pdf: PDFDocument,
+    starSystem: StarSystem,
+  ) {
+    const worldsSvg = starSystemBottomView(starSystem);
+    //console.log(worldsSvg);
+    const imageBytes = await TokenHelper.toPngBytes({
+      height: WORLD_BOTTOM_DIAGRAM_DIMENSIONS.height * 4,
+      width: WORLD_BOTTOM_DIAGRAM_DIMENSIONS.width * 4,
+      svg: worldsSvg,
+    });
+
+    const image = await pdf.embedPng(imageBytes);
+
+    initialPage.moveTo(
+      LEFT_MARGIN,
+      initialPage.getHeight() - 451.4 - image.height / 4,
+    );
+    initialPage.drawImage(image, {
+      width: WORLD_BOTTOM_DIAGRAM_DIMENSIONS.width,
+      height: WORLD_BOTTOM_DIAGRAM_DIMENSIONS.height,
+    });
+
+    const starCentreX = calculateXCoordinateForBody(
+      starSystem.star,
+      starSystem,
+    );
+    let radius = calculateRadius(starSystem.star);
+    if (starSystem.companionStar) {
+      radius = Math.max(radius, calculateRadius(starSystem.companionStar));
+    }
+
+    const column = new Column(
+      3 + LEFT_MARGIN,
+      WORLD_BOTTOM_DIAGRAM_DIMENSIONS.midline - radius - 26 + 451.4,
+      25,
+      (starCentreX - 3) * 2,
+    );
+    let paragraph = new Paragraph(initialPage, column, this.fonts);
+    paragraph.textAlignment = TextAlign.Centre;
+    paragraph.append(
+      starSystem.star.designation.toLocaleUpperCase(),
+      new FontOptions(9, FontType.Bold),
+      SimpleColor.from('#ffffff'),
+    );
+    paragraph.write();
+
+    paragraph = paragraph.nextParagraph(0);
+    if (paragraph) {
+      paragraph.textAlignment = TextAlign.Centre;
+      paragraph.append(
+        starSystem.star.spectralClass.colourDescription,
+        new FontOptions(9),
+        SimpleColor.from('#ffffff'),
+      );
+      paragraph.write();
+    }
+
+    if (starSystem.companionStar) {
+      const companionStarCentreX = calculateXCoordinateForBody(
+        starSystem.companionStar,
+        starSystem,
+      );
+      const column = new Column(
+        3 + LEFT_MARGIN,
+        WORLD_BOTTOM_DIAGRAM_DIMENSIONS.midline + radius + 4 + 451.4,
+        30,
+        (companionStarCentreX - 3) * 2,
+      );
+      paragraph = new Paragraph(initialPage, column, this.fonts);
+      paragraph.textAlignment = TextAlign.Centre;
+      paragraph.append(
+        starSystem.companionStar.designation.toLocaleUpperCase(),
+        new FontOptions(9, FontType.Bold),
+        SimpleColor.from('#ffffff'),
+      );
+      paragraph.write();
+
+      paragraph = paragraph.nextParagraph(0);
+      if (paragraph) {
+        paragraph.textAlignment = TextAlign.Centre;
+        paragraph.append(
+          starSystem.companionStar.spectralClass.colourDescription,
+          new FontOptions(9),
+          SimpleColor.from('#ffffff'),
+        );
+        paragraph.write();
+      }
+    }
   }
 
   populateWorldDetails(
@@ -151,7 +271,14 @@ export class GeneratedStarSystemSheet {
                     new FontOptions(9, FontType.Bold),
                     tealColour2e,
                   );
-                  paragraph.append(a.value, new FontOptions(9));
+                  if (a.key === 'World.attribute.name') {
+                    paragraph.append(
+                      a.value,
+                      new FontOptions(10, FontType.Bold),
+                    );
+                  } else {
+                    paragraph.append(a.value, new FontOptions(9));
+                  }
                   paragraph.write();
 
                   pageArea = paragraph.nextArea(pageArea.page);

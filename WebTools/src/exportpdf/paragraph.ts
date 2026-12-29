@@ -51,9 +51,7 @@ export class Line {
     return new XYLocation(this.location.x, this.location.y - this.height());
   }
   availableWidth() {
-    let w = 0.0;
-    this.blocks.forEach((b) => (w += b.width));
-    return this.column.width - this.indentAmount - w;
+    return this.column.width - this.indentAmount - this.width;
   }
   isEmpty() {
     return this.blocks.length === 0;
@@ -256,7 +254,9 @@ export class Paragraph {
     this.lines.forEach((t) => {
       let offset = 0;
       if (this.textAlignment === TextAlign.Centre) {
+        console.log(t);
         offset = t.availableWidth() / 2;
+        console.log(t.width, t.height(), offset, t.column.width);
       }
       t.writeTextBlocks(colour, offset);
     });
