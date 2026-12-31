@@ -28,6 +28,7 @@ import { textTokenizer } from '../exportpdf/textTokenizer';
 import { isKlingonWarriorType } from '../helpers/klingonWarrior';
 import { markupToHtml } from './markupToHtml';
 import { md5Hex } from './md5';
+import { Award, AwardsHelper } from '../helpers/awards';
 import {
   normalizeChallengeDice,
   resolveTalentDescription,
@@ -88,6 +89,19 @@ export interface MapToolTokenImage {
   thumbnail?: Uint8Array;
   thumbnailLarge?: Uint8Array;
   shape?: 'CIRCLE' | 'SQUARE' | 'TOP_DOWN';
+}
+
+// An award earned with Acclaim. `key` is the award's fixed identifier, so a
+// framework can recognise it whatever language the name is in.
+interface ExportedAward {
+  key: string;
+  name: string;
+  detail: string;
+  count: number;
+  cost: number;
+  page: number;
+  condition: string;
+  benefit: string;
 }
 
 interface ExportedTalent {
@@ -188,6 +202,7 @@ export class MapToolVttExporter {
     props.add('Role', character.assignmentWithoutShip ?? '');
     props.add('Assignment', character.assignedShip ?? '');
     props.add('Reputation', character.reputation ?? '');
+    props.add('Reprimands', character.reprimands ?? 0);
 
     AttributesHelper.getAllAttributes().forEach((a) =>
       props.add(Attribute[a], character.attributes[a]),
@@ -216,6 +231,7 @@ export class MapToolVttExporter {
     props.json('Focuses', character.focuses ?? []);
     props.json('Traits', this.characterTraits(character));
     props.json('Talents', this.talents(character.rankedTalents, version));
+    props.json('Awards', this.awards(character));
     const ability = character.speciesStep?.ability;
     props.json(
       'SpeciesAbility',
@@ -284,6 +300,8 @@ export class MapToolVttExporter {
       .map((t) => t.trim())
       .filter((t) => t?.length)
       .forEach((t) => names.push(t));
+    // Traits gained with the Status option of a Reputation roll.
+    (character.reputationTraits ?? []).forEach((t) => names.push(t));
     names.forEach((name, i) => {
       let description = '';
       if (
@@ -304,6 +322,19 @@ export class MapToolVttExporter {
       }
     });
     return traits;
+  }
+
+  awards(character: Character): ExportedAward[] {
+    return AwardsHelper.summarize(character.awards ?? []).map((a) => ({
+      key: Award[a.model.id],
+      name: a.displayName,
+      detail: a.detail ?? '',
+      count: a.count,
+      cost: a.model.cost,
+      page: a.model.page,
+      condition: a.model.localizedCondition,
+      benefit: a.model.localizedBenefit,
+    }));
   }
 
   talents(talents: SelectedTalent[], version: number): ExportedTalent[] {
@@ -559,6 +590,24 @@ export class MapToolVttExporter {
     return html;
   }
 
+  private awardSection(awards: ExportedAward[]) {
+    if (!awards?.length) {
+      return '';
+    }
+    let html = '<h3>Awards</h3>';
+    awards.forEach((a) => {
+      html +=
+        '<p><b>' +
+        escapeHtml(a.name) +
+        '</b><br>' +
+        escapeHtml(a.benefit) +
+        ' <i>(Core Rulebook p. ' +
+        a.page +
+        ')</i></p>';
+    });
+    return html;
+  }
+
   private linkSection(properties: MapToolProperty[]) {
     const link = this.value(properties, 'SheetLink');
     return link
@@ -597,6 +646,9 @@ export class MapToolVttExporter {
     if (v('Reputation')) {
       extras.push('Reputation ' + v('Reputation'));
     }
+    if (+v('Reprimands') > 0) {
+      extras.push('Reprimands ' + v('Reprimands'));
+    }
     if (extras.length) {
       html += '<p>' + escapeHtml(extras.join(' · ')) + '</p>';
     }
@@ -630,6 +682,7 @@ export class MapToolVttExporter {
         '</p>';
     }
     html += this.talentSection(this.parsed(properties, 'Talents'));
+    html += this.awardSection(this.parsed(properties, 'Awards'));
     const weapons =
       this.parsed<Record<string, unknown>[]>(properties, 'Weapons') ?? [];
     if (weapons.length) {

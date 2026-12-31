@@ -26,6 +26,12 @@ import {
   makePopulatedNpc,
   makePopulatedStarship,
 } from './vttFixtures';
+import {
+  ReputationRollStep,
+  ReputationSpend,
+} from '../../src/common/character';
+import { AcclaimOption, ReprimandOption } from '../../src/helpers/reputation';
+import { Award } from '../../src/helpers/awards';
 
 jest.mock('i18next', () => {
   const mockI18n: any = (key: string) => key;
@@ -173,6 +179,69 @@ describe('MapTool export of characters', () => {
     expect(data.notes).toContain('<h2>Rhea Voss</h2>');
     expect(data.notes).toContain('<h3>Talents</h3>');
     expect(data.notes).toContain('Original sheet');
+  });
+
+  test('exports awards, Reprimands and Status traits from Reputation rolls', () => {
+    const character = makePopulatedMainCharacter(2);
+    const earned = new ReputationRollStep();
+    earned.acclaim = 16;
+    earned.spends = [
+      new ReputationSpend('acclaim', AcclaimOption.Award, 3, {
+        award: Award.CochraneMedalOfExcellence,
+        detail: 'Warp Theory',
+      }),
+      new ReputationSpend('acclaim', AcclaimOption.Award, 5, {
+        award: Award.MedalOfHonor,
+      }),
+      new ReputationSpend('acclaim', AcclaimOption.Award, 5, {
+        award: Award.MedalOfHonor,
+      }),
+      new ReputationSpend('acclaim', AcclaimOption.Status, 3, {
+        detail: 'Hero of Cardassia',
+      }),
+    ];
+    const reprimanded = new ReputationRollStep();
+    reprimanded.reprimandsGained = 3;
+    reprimanded.spends = [
+      new ReputationSpend('reprimand', ReprimandOption.Detention, 2),
+    ];
+    character.improvements = [
+      ...(character.improvements ?? []),
+      earned,
+      reprimanded,
+    ];
+
+    const data = MapToolVttExporter.instance.exportCharacter(character);
+
+    const awards = json(data, 'Awards');
+    expect(awards).toHaveLength(2);
+    expect(awards[0]).toMatchObject({
+      key: 'CochraneMedalOfExcellence',
+      name: 'Cochrane Medal of Excellence (Warp Theory)',
+      detail: 'Warp Theory',
+      count: 1,
+      cost: 3,
+      page: 173,
+    });
+    expect(awards[0].condition.length).toBeGreaterThan(0);
+    expect(awards[0].benefit).toMatch(/^Pick a related focus/);
+    expect(awards[1]).toMatchObject({ key: 'MedalOfHonor', count: 2 });
+    expect(property(data, 'Reprimands')).toBe('1');
+    expect(json(data, 'Traits').map((t) => t.name)).toContain(
+      'Hero of Cardassia',
+    );
+    expect(data.notes).toContain('<h3>Awards</h3>');
+    expect(data.notes).toContain('Reprimands 1');
+    expect(property(data, 'BuilderExport')).toBe(MAPTOOL_EXPORT_FORMAT);
+  });
+
+  test('a character without Reputation rolls exports no awards', () => {
+    const data = MapToolVttExporter.instance.exportCharacter(
+      makePopulatedMainCharacter(2),
+    );
+    expect(json(data, 'Awards')).toEqual([]);
+    expect(property(data, 'Reprimands')).toBe('0');
+    expect(data.notes).not.toContain('<h3>Awards</h3>');
   });
 
   test('exports an NPC with its NPC type', () => {

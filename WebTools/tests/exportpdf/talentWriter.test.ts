@@ -22,7 +22,10 @@ import { MissionPodHelper, MissionPod } from '../../src/helpers/missionPods';
 import {
   ReadableTalentModel,
   TalentWriter,
+  WritableAward,
+  WritableHeading,
 } from '../../src/exportpdf/talentWriter';
+import { Award, AwardsHelper } from '../../src/helpers/awards';
 import { SpeciesAbilityAndOptions } from '../../src/exportpdf/generatedsheet';
 import translations from '../../src/i18n/locales/en/translations.json';
 
@@ -118,6 +121,31 @@ describe('TalentWriter', () => {
     );
 
     expect(bullets.length).toBeGreaterThan(0);
+  });
+
+  test('writes awards under a heading, after the talents', async () => {
+    const { page, fonts } = await createFixture();
+    const writer = new TalentWriter(page, fonts, 2);
+    const awards = AwardsHelper.summarize([
+      { award: Award.MedalOfHonor },
+      { award: Award.MedalOfHonor },
+      { award: Award.PalmLeafPeaceMission, detail: 'Axanar' },
+    ]).map((a) => new WritableAward(a));
+    const column = new Column(20, 20, 700, 400);
+    const bullets: any[] = [];
+
+    const result = await writer.writeTalents(
+      [new WritableHeading('Awards:'), ...awards],
+      column,
+      9,
+      9,
+      0,
+      (p) => bullets.push(p),
+    );
+
+    // Each award gets a bullet; the heading doesn't.
+    expect(bullets).toHaveLength(2);
+    expect(result.start.y).toBeGreaterThan(column.start.y);
   });
 
   test('writes species ability options and implants', async () => {

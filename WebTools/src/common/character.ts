@@ -56,6 +56,17 @@ import {
 import type { TokenModel } from '../token/model/tokenModel';
 import { isKlingonWarriorType } from '../helpers/klingonWarrior';
 import { Buffer } from 'buffer';
+import {
+  AcclaimOption,
+  MAX_REPUTATION,
+  MIN_REPUTATION,
+  ReprimandOption,
+} from '../helpers/reputation';
+import type {
+  NegativeInfluence,
+  PositiveInfluence,
+} from '../helpers/reputation';
+import type { Award } from '../helpers/awards';
 
 export enum Division {
   Command,
@@ -213,6 +224,129 @@ export class ReputationChangeStep {
 
   copy() {
     return new ReputationChangeStep(this.reputation);
+  }
+}
+
+// One purchase made with Acclaim or Reprimands after a Reputation roll.
+export class ReputationSpend {
+  readonly kind: 'acclaim' | 'reprimand';
+  readonly option: AcclaimOption | ReprimandOption;
+  readonly cost: number;
+  // The award bought (Acclaim) or given up (Stripped of Award).
+  readonly award?: Award;
+  // Free text: a trait, an NPC's name, a focus or peace mission for an award.
+  readonly detail?: string;
+  // The new rank for a promotion, elevation or demotion.
+  readonly rank?: CharacterRank;
+
+  constructor(
+    kind: 'acclaim' | 'reprimand',
+    option: AcclaimOption | ReprimandOption,
+    cost: number,
+    extras: { award?: Award; detail?: string; rank?: CharacterRank } = {},
+  ) {
+    this.kind = kind;
+    this.option = option;
+    this.cost = cost;
+    this.award = extras.award;
+    this.detail = extras.detail;
+    this.rank = extras.rank;
+  }
+
+  is(kind: 'acclaim', option: AcclaimOption): boolean;
+  is(kind: 'reprimand', option: ReprimandOption): boolean;
+  is(kind: 'acclaim' | 'reprimand', option: AcclaimOption | ReprimandOption) {
+    return this.kind === kind && this.option === option;
+  }
+
+  copy() {
+    return new ReputationSpend(this.kind, this.option, this.cost, {
+      award: this.award,
+      detail: this.detail,
+      rank: this.rank,
+    });
+  }
+}
+
+// An end-of-mission Reputation roll and what its Acclaim or Reprimands bought.
+export class ReputationRollStep {
+  adventureTitle?: string;
+  positive: PositiveInfluence[] = [];
+  negative: NegativeInfluence[] = [];
+  // GM-added questions, commendations and shame by association.
+  extraPositive = 0;
+  extraNegative = 0;
+  reputationBefore = 3;
+  reprimandsBefore = 0;
+  dice: number[] = [];
+  rolledInApp = false;
+  acclaim = 0;
+  reprimandsGained = 0;
+  spends: ReputationSpend[] = [];
+
+  get positiveCount() {
+    return this.positive.length + this.extraPositive;
+  }
+
+  get negativeCount() {
+    return this.negative.length + this.extraNegative;
+  }
+
+  get reputationChange() {
+    let change = 0;
+    this.spends.forEach((s) => {
+      if (s.is('acclaim', AcclaimOption.IncreaseReputation)) change += 1;
+      if (s.is('reprimand', ReprimandOption.ReduceReputation)) change -= 1;
+    });
+    return change;
+  }
+
+  get reprimandsSpent() {
+    return this.spends
+      .filter((s) => s.kind === 'reprimand')
+      .reduce((sum, s) => sum + s.cost, 0);
+  }
+
+  copy() {
+    const result = new ReputationRollStep();
+    result.adventureTitle = this.adventureTitle;
+    result.positive = [...this.positive];
+    result.negative = [...this.negative];
+    result.extraPositive = this.extraPositive;
+    result.extraNegative = this.extraNegative;
+    result.reputationBefore = this.reputationBefore;
+    result.reprimandsBefore = this.reprimandsBefore;
+    result.dice = [...this.dice];
+    result.rolledInApp = this.rolledInApp;
+    result.acclaim = this.acclaim;
+    result.reprimandsGained = this.reprimandsGained;
+    result.spends = this.spends.map((s) => s.copy());
+    return result;
+  }
+}
+
+export class CharacterAwardHeld {
+  readonly award: Award;
+  readonly detail?: string;
+
+  constructor(award: Award, detail?: string) {
+    this.award = award;
+    this.detail = detail;
+  }
+}
+
+// Awards added or removed by hand rather than through a Reputation roll: for
+// awards a character earned before their rolls were recorded here, or to
+// correct the record. No Acclaim or Reprimands are involved.
+export class AwardChangeStep {
+  added: CharacterAwardHeld[] = [];
+  removed: CharacterAwardHeld[] = [];
+
+  copy() {
+    const result = new AwardChangeStep();
+    result.added = [...this.added];
+    result.removed = [...this.removed];
+    return result;
   }
 }
 
@@ -573,7 +707,6 @@ export class Character extends Construct implements IWeaponDiceProvider {
 
   private attributeInitialValue: number = 7;
 
-  public reprimands = 0;
   public attributeValues: number[] = [];
   public skills: number[] = [];
   public traits: string[];
@@ -603,7 +736,12 @@ export class Character extends Construct implements IWeaponDiceProvider {
   public supportingStep?: SupportingStep;
 
   public improvements: (
-    CharacterAdvancementStep | Promotion | ReputationChangeStep | LogEntry
+    | CharacterAdvancementStep
+    | Promotion
+    | ReputationChangeStep
+    | ReputationRollStep
+    | AwardChangeStep
+    | LogEntry
   )[];
 
   public description?: string;
@@ -640,24 +778,90 @@ export class Character extends Construct implements IWeaponDiceProvider {
         reputation += 1;
       }
 
-      // Reputation runs from 0 to 5, so each change is kept within that range
-      // as it happens: a gain past 5 is lost rather than saved up.
-      this.improvements
-        ?.filter((i) => i instanceof ReputationChangeStep)
-        ?.map((i) => i as ReputationChangeStep)
-        ?.forEach(
-          (r) =>
-            (reputation = Math.min(5, Math.max(0, reputation + r.reputation))),
-        );
+      // Reputation stays within 0-5 at every step, so a gain past 5 is lost
+      // rather than offsetting a later loss.
+      const clamp = (value: number) =>
+        Math.min(MAX_REPUTATION, Math.max(MIN_REPUTATION, value));
+      reputation = clamp(reputation);
+      this.improvements?.forEach((i) => {
+        if (i instanceof ReputationChangeStep) {
+          reputation = clamp(reputation + i.reputation);
+        } else if (i instanceof ReputationRollStep) {
+          reputation = clamp(reputation + i.reputationChange);
+        }
+      });
       return reputation;
     }
+  }
+
+  get reputationRolls() {
+    return (this.improvements?.filter((i) => i instanceof ReputationRollStep) ??
+      []) as ReputationRollStep[];
+  }
+
+  // Reprimands left unspent after Reputation rolls.
+  get reprimands() {
+    return this.reputationRolls.reduce(
+      (sum, r) => Math.max(0, sum + r.reprimandsGained - r.reprimandsSpent),
+      0,
+    );
+  }
+
+  get awards() {
+    const result: CharacterAwardHeld[] = [];
+    const remove = (award: Award, detail?: string) => {
+      const index = result.findIndex(
+        (a) => a.award === award && (a.detail ?? '') === (detail ?? ''),
+      );
+      if (index >= 0) result.splice(index, 1);
+    };
+    this.improvements?.forEach((i) => {
+      if (i instanceof ReputationRollStep) {
+        i.spends.forEach((s) => {
+          if (s.award == null) {
+            return;
+          } else if (s.is('acclaim', AcclaimOption.Award)) {
+            result.push(new CharacterAwardHeld(s.award, s.detail));
+          } else if (s.is('reprimand', ReprimandOption.StrippedOfAward)) {
+            remove(s.award, s.detail);
+          }
+        });
+      } else if (i instanceof AwardChangeStep) {
+        i.removed.forEach((a) => remove(a.award, a.detail));
+        i.added.forEach((a) => result.push(a));
+      }
+    });
+    return result;
+  }
+
+  // Traits gained through Acclaim or Reprimands (the Status option).
+  get reputationTraits() {
+    const result: string[] = [];
+    this.reputationRolls.forEach((r) =>
+      r.spends.forEach((s) => {
+        if (
+          s.detail?.trim().length &&
+          (s.is('acclaim', AcclaimOption.Status) ||
+            s.is('reprimand', ReprimandOption.Status))
+        ) {
+          result.push(s.detail.trim());
+        }
+      }),
+    );
+    return result;
+  }
+
+  get elevatedToOfficer() {
+    return this.reputationRolls.some((r) =>
+      r.spends.some((s) => s.is('acclaim', AcclaimOption.Elevation)),
+    );
   }
 
   get enlisted() {
     if (this.stereotype === Stereotype.Npc && this.npcGenerationStep) {
       return this.npcGenerationStep.enlisted;
     } else {
-      return this.educationStep?.enlisted || false;
+      return (this.educationStep?.enlisted && !this.elevatedToOfficer) || false;
     }
   }
 
@@ -1804,6 +2008,7 @@ export class Character extends Construct implements IWeaponDiceProvider {
     if (this.additionalTraits) {
       traits.push(this.additionalTraits);
     }
+    traits.push(...this.reputationTraits);
 
     let result = '';
     for (let i = 0; i < traits.length; i++) {

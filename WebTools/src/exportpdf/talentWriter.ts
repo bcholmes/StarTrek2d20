@@ -39,6 +39,7 @@ import { System } from '../helpers/systems';
 import { SpeciesAbilityAndOptions } from './generatedsheet';
 import type { TalentModel } from '../helpers/talentModel';
 import { PageArea } from './pageArea';
+import type { HeldAwardSummary } from '../helpers/awards';
 
 export class ReadableTalentModel {
   characterType: CharacterType;
@@ -62,6 +63,31 @@ export class ReadableTalentModel {
   }
 }
 
+// A bold sub-heading inside the talents list, such as "Awards:".
+export class WritableHeading {
+  readonly text: string;
+
+  constructor(text: string) {
+    this.text = text;
+  }
+}
+
+// An award written like a talent: its name, then what it does.
+export class WritableAward {
+  readonly award: HeldAwardSummary;
+
+  constructor(award: HeldAwardSummary) {
+    this.award = award;
+  }
+}
+
+export type WritableItem =
+  | ReadableTalentModel
+  | RoleModel
+  | SpeciesAbilityAndOptions
+  | WritableHeading
+  | WritableAward;
+
 export class TalentWriter {
   page: PDFPage;
   fonts: FontLibrary;
@@ -84,7 +110,7 @@ export class TalentWriter {
   }
 
   async writeTalents(
-    talents: (ReadableTalentModel | RoleModel | SpeciesAbilityAndOptions)[],
+    talents: WritableItem[],
     column: Column,
     fontSize: number = 9,
     nameFontSize?: number,
@@ -115,7 +141,7 @@ export class TalentWriter {
   }
 
   async writeTalentsPageArea(
-    talents: (ReadableTalentModel | RoleModel | SpeciesAbilityAndOptions)[],
+    talents: WritableItem[],
     column: Column,
     fontSize: number = 9,
     nameFontSize?: number,
@@ -145,7 +171,7 @@ export class TalentWriter {
   }
 
   private async writeTalentsInternal(
-    talents: (ReadableTalentModel | RoleModel | SpeciesAbilityAndOptions)[],
+    talents: WritableItem[],
     column: Column,
     fontSize: number = 9,
     nameFontSize?: number,
@@ -235,6 +261,37 @@ export class TalentWriter {
           paragraph = paragraph.nextParagraph();
           paragraph.indent(indent);
           if (paragraph) {
+            paragraphs.push(paragraph);
+          }
+        } else if (talent instanceof WritableHeading) {
+          paragraph.append(
+            talent.text,
+            new FontOptions(nameFontSize, FontType.Bold),
+            this.headingColour,
+          );
+
+          paragraph = paragraph.nextParagraph();
+          if (paragraph) {
+            paragraph.indent(indent);
+            paragraphs.push(paragraph);
+          }
+        } else if (talent instanceof WritableAward) {
+          paragraph.append(
+            talent.award.displayName + ': ',
+            new FontOptions(nameFontSize, FontType.Bold),
+            this.headingColour,
+          );
+          bulletWriter(paragraph);
+          paragraph.append(
+            talent.award.model.localizedBenefit +
+              ' ' +
+              talent.award.pageReference,
+            new FontOptions(fontSize),
+          );
+
+          paragraph = paragraph.nextParagraph();
+          if (paragraph) {
+            paragraph.indent(indent);
             paragraphs.push(paragraph);
           }
         } else {

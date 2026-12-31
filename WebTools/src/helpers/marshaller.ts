@@ -5,6 +5,13 @@ import {
   canDeferTalent,
 } from './lifepathTalentState';
 import { StepContext } from '../state/stepContext';
+import {
+  AcclaimOption,
+  NegativeInfluence,
+  PositiveInfluence,
+  ReprimandOption,
+} from './reputation';
+import { Award } from './awards';
 import { Base64 } from 'js-base64';
 import pako from 'pako';
 import {
@@ -26,6 +33,10 @@ import {
   UpbringingStep,
   OtherDetails,
   ReputationChangeStep,
+  ReputationRollStep,
+  AwardChangeStep,
+  CharacterAwardHeld,
+  ReputationSpend,
   TokenConfig,
   ImageConfig,
 } from '../common/character';
@@ -801,6 +812,10 @@ class Marshaller {
           const result = { type: 'reputation' };
           result['reputation'] = i.reputation;
           return result;
+        } else if (i instanceof ReputationRollStep) {
+          return this.encodeReputationRoll(i);
+        } else if (i instanceof AwardChangeStep) {
+          return this.encodeAwardChange(i);
         } else if (i instanceof LogEntry) {
           return this.encodeLogEntry(i);
         } else {
@@ -811,6 +826,118 @@ class Marshaller {
     } else {
       return undefined;
     }
+  }
+
+  encodeReputationRoll(roll: ReputationRollStep) {
+    const result = { type: 'reputationRoll' };
+    if (roll.adventureTitle?.trim()?.length) {
+      result['adventure'] = roll.adventureTitle.trim();
+    }
+    result['positive'] = roll.positive.map((p) => PositiveInfluence[p]);
+    result['negative'] = roll.negative.map((n) => NegativeInfluence[n]);
+    if (roll.extraPositive) result['extraPositive'] = roll.extraPositive;
+    if (roll.extraNegative) result['extraNegative'] = roll.extraNegative;
+    result['reputation'] = roll.reputationBefore;
+    result['reprimandsBefore'] = roll.reprimandsBefore;
+    result['dice'] = [...roll.dice];
+    result['rolledInApp'] = roll.rolledInApp;
+    result['acclaim'] = roll.acclaim;
+    result['reprimands'] = roll.reprimandsGained;
+    result['spends'] = roll.spends.map((s) => {
+      const spend = {
+        kind: s.kind,
+        option:
+          s.kind === 'acclaim'
+            ? AcclaimOption[s.option]
+            : ReprimandOption[s.option],
+        cost: s.cost,
+      };
+      if (s.award != null) spend['award'] = Award[s.award];
+      if (s.detail?.length) spend['detail'] = s.detail;
+      if (s.rank != null) {
+        spend['rank'] = { name: s.rank.name, id: s.rank.id };
+      }
+      return spend;
+    });
+    return result;
+  }
+
+  encodeAwardChange(change: AwardChangeStep) {
+    const encode = (a: CharacterAwardHeld) => {
+      const result = { award: Award[a.award] };
+      if (a.detail?.length) result['detail'] = a.detail;
+      return result;
+    };
+    return {
+      type: 'awardChange',
+      added: change.added.map(encode),
+      removed: change.removed.map(encode),
+    };
+  }
+
+  decodeAwardChange(source: unknown) {
+    const json = (source ?? {}) as Record<string, unknown>;
+    const decode = (list: unknown) =>
+      (Array.isArray(list) ? list : [])
+        .map((a) => {
+          const award = Award[a?.['award'] as string];
+          if (award == null) return undefined;
+          const detail =
+            typeof a['detail'] === 'string' ? a['detail'] : undefined;
+          return new CharacterAwardHeld(award, detail);
+        })
+        .filter((a) => a != null);
+    const change = new AwardChangeStep();
+    change.added = decode(json['added']);
+    change.removed = decode(json['removed']);
+    return change;
+  }
+
+  decodeReputationRoll(source: unknown) {
+    const json = (source ?? {}) as Record<string, unknown>;
+    const asNumber = (value: unknown, fallback = 0) =>
+      typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+    const roll = new ReputationRollStep();
+    if (typeof json['adventure'] === 'string') {
+      roll.adventureTitle = json['adventure'];
+    }
+    roll.positive = (Array.isArray(json['positive']) ? json['positive'] : [])
+      .map((p) => PositiveInfluence[p as string])
+      .filter((p) => p != null);
+    roll.negative = (Array.isArray(json['negative']) ? json['negative'] : [])
+      .map((n) => NegativeInfluence[n as string])
+      .filter((n) => n != null);
+    roll.extraPositive = asNumber(json['extraPositive']);
+    roll.extraNegative = asNumber(json['extraNegative']);
+    roll.reputationBefore = asNumber(json['reputation'], 3);
+    roll.reprimandsBefore = asNumber(json['reprimandsBefore']);
+    roll.dice = (Array.isArray(json['dice']) ? json['dice'] : []).filter(
+      (d) => typeof d === 'number',
+    );
+    roll.rolledInApp = json['rolledInApp'] === true;
+    roll.acclaim = asNumber(json['acclaim']);
+    roll.reprimandsGained = asNumber(json['reprimands']);
+    roll.spends = (Array.isArray(json['spends']) ? json['spends'] : [])
+      .map((s) => {
+        const kind = s?.['kind'];
+        const option =
+          kind === 'acclaim'
+            ? AcclaimOption[s['option'] as string]
+            : kind === 'reprimand'
+              ? ReprimandOption[s['option'] as string]
+              : undefined;
+        if (option == null) return undefined;
+        const rank = s['rank']
+          ? new CharacterRank(s['rank']['name'], s['rank']['id'])
+          : undefined;
+        return new ReputationSpend(kind, option, asNumber(s['cost']), {
+          award: s['award'] != null ? Award[s['award'] as string] : undefined,
+          detail: typeof s['detail'] === 'string' ? s['detail'] : undefined,
+          rank,
+        });
+      })
+      .filter((s) => s != null);
+    return roll;
   }
 
   encodeMainCharacter(character: Character) {
@@ -2787,6 +2914,10 @@ class Marshaller {
           } else if (j['type'] === 'reputation') {
             const reputation = j['reputation'];
             return new ReputationChangeStep(reputation);
+          } else if (j['type'] === 'reputationRoll') {
+            return this.decodeReputationRoll(j);
+          } else if (j['type'] === 'awardChange') {
+            return this.decodeAwardChange(j);
           } else if (j['type'] === 'logEntry') {
             return this.decodeLogEntry(j);
           } else {

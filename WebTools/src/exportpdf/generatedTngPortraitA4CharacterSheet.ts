@@ -10,6 +10,7 @@ import { Column } from './column';
 import type { Construct } from '../common/construct';
 import { isMultiSelectionTalent } from '../helpers/isMultiSelectionTalent';
 import type { CharacterType } from '../common/characterType';
+import { fillAwardFields } from './awardLines';
 
 export class GeneratedTngPortraitA4CharacterSheet extends BaseTNGGeneratedCharacterSheet {
   static readonly headingColumn = new Column(251.3, 20.6, 17.8, 307.9);
@@ -259,6 +260,9 @@ export class GeneratedTngPortraitA4CharacterSheet extends BaseTNGGeneratedCharac
 
       i++;
     });
+    fillAwardFields(form, character, 'Talent ', i, (name, value) =>
+      this.fillField(form, name, value),
+    );
   }
 
   fillName(form: PDFForm, character: Character) {
