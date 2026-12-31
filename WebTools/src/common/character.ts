@@ -636,14 +636,19 @@ export class Character extends Construct implements IWeaponDiceProvider {
       return 10;
     } else {
       let reputation = 3;
-      if (this.hasTalent('Presitgious Career')) {
+      if (this.hasTalent('Prestigious Career')) {
         reputation += 1;
       }
 
+      // Reputation runs from 0 to 5, so each change is kept within that range
+      // as it happens: a gain past 5 is lost rather than saved up.
       this.improvements
         ?.filter((i) => i instanceof ReputationChangeStep)
         ?.map((i) => i as ReputationChangeStep)
-        ?.forEach((r) => (reputation += r.reputation));
+        ?.forEach(
+          (r) =>
+            (reputation = Math.min(5, Math.max(0, reputation + r.reputation))),
+        );
       return reputation;
     }
   }

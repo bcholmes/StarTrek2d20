@@ -703,14 +703,32 @@ describe('Character', () => {
       secondEdition.version = 2;
       expect(secondEdition.reputation).toBe(3);
 
-      withTalents(secondEdition, [new SelectedTalent('Presitgious Career')]);
+      withTalents(secondEdition, [new SelectedTalent('Prestigious Career')]);
       expect(secondEdition.reputation).toBe(4);
 
+      // Reputation can't go above 5, so the +2 caps at 5 before the -1.
       secondEdition.improvements = [
         new ReputationChangeStep(2),
         new ReputationChangeStep(-1),
       ];
-      expect(secondEdition.reputation).toBe(5);
+      expect(secondEdition.reputation).toBe(4);
+    });
+
+    test('reputation stays between 0 and 5', () => {
+      const character = withTalents(
+        makeCharacter(Stereotype.MainCharacter),
+        [],
+      );
+      character.version = 2;
+
+      character.improvements = [
+        new ReputationChangeStep(-5),
+        new ReputationChangeStep(1),
+      ];
+      expect(character.reputation).toBe(1);
+
+      character.improvements = [new ReputationChangeStep(4)];
+      expect(character.reputation).toBe(5);
     });
 
     test('enlisted comes from the NPC step or education', () => {
