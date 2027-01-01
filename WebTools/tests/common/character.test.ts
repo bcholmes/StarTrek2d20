@@ -972,6 +972,23 @@ describe('Character', () => {
       expect(noValue.stress).toBe(0);
     });
 
+    test('supervisory supporting stress is not reduced by value count', () => {
+      const oneValue = makeCharacter(Stereotype.SupportingCharacter);
+      oneValue.version = 2;
+      oneValue.speciesStep = new SpeciesStep(Species.Human);
+      oneValue.supportingStep = new SupportingStep();
+      oneValue.supportingStep.value = 'Duty';
+      oneValue.supportingStep.supervisory = true;
+      expect(oneValue.stress).toBe(9);
+
+      const noValue = makeCharacter(Stereotype.SupportingCharacter);
+      noValue.version = 2;
+      noValue.speciesStep = new SpeciesStep(Species.Human);
+      noValue.supportingStep = new SupportingStep();
+      noValue.supportingStep.supervisory = true;
+      expect(noValue.stress).toBe(9);
+    });
+
     test('first edition stress adds the security department', () => {
       const character = makeCharacter(Stereotype.MainCharacter);
       character.version = 1;
